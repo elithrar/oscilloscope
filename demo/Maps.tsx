@@ -56,14 +56,14 @@ const samples = geoJson.features.map((f, i) => ({
   count: (i * 43 + 5) % 100,
 }));
 
-export function Locations() {
+export function Locations({ height }: { height: number }) {
   return (
     <figure className="osc-display" aria-label="Sample counts from seven example stations">
       <BubbleMap
         {...bubbles}
         echarts={engine}
         geoJson={geoJson}
-        height={250}
+        height={height}
         data={stations}
         lng="longitude"
         lat="latitude"
@@ -75,14 +75,14 @@ export function Locations() {
     </figure>
   );
 }
-export function Countries() {
+export function Countries({ height }: { height: number }) {
   return (
     <figure className="osc-display" aria-label="Example sample counts by country">
       <ChoroplethMap
         {...regions}
         echarts={engine}
         geoJson={geoJson}
-        height={250}
+        height={height}
         data={samples}
         name="name"
         value="count"
@@ -91,14 +91,14 @@ export function Countries() {
     </figure>
   );
 }
-export function Earth() {
+export function Earth({ height }: { height: number }) {
   const [selected, setSelected] = useState<string>();
   const station = stations.find((s) => s.name === selected);
   return (
     <div className="osc-display">
       <GlobeMap
         {...globe}
-        height={300}
+        height={height}
         markers={stations}
         defaultRotation={[30, -22, 0]}
         onMarkerClick={(marker) => setSelected(marker.name)}

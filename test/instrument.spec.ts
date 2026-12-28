@@ -155,3 +155,24 @@ test("display mode persists, narrow layouts fit, and touch inputs stay legible",
   await page.getByRole("button", { name: "Light mode" }).click();
   await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
 });
+
+test("a direct catalogue visit defers the instrument and later preserves channel edits", async ({
+  page,
+}) => {
+  await visit(page, "controls");
+  await expect(page.locator(".scope")).toHaveCount(0);
+  await page.getByRole("tab", { name: "Instrument" }).click();
+  const field = page.getByLabel("CH 1 frequency (Hz)", { exact: true });
+  const paths = () => page.locator(".trace").evaluateAll((els) => els.map((el) => el.getAttribute("d")));
+  await expect(field).toBeVisible();
+  const before = await paths();
+  await field.press("ArrowUp");
+  const edited = await paths();
+  expect(edited[0]).not.toEqual(before[0]);
+  expect(edited.slice(1)).toEqual(before.slice(1));
+  await page.getByRole("tab", { name: "Components" }).click();
+  await expect(page.locator(".sheet")).toBeVisible();
+  await page.goBack();
+  await expect(field).toHaveValue("201");
+  expect(await paths()).toEqual(edited);
+});

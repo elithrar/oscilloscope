@@ -42,6 +42,16 @@ function TraceKey({ channel }: { channel: Channel }) {
   );
 }
 
+// Editing one channel preserves the other channel objects and their 3,001-point paths.
+const Trace = memo(function Trace({ channel, span }: { channel: Channel; span: number }) {
+  // More than a sample per CSS pixel, including when zoomed out.
+  const path = Array.from({ length: 3001 }, (_, i) => {
+    const y = 400 - voltage(channel, (i / 3000) * span) * 100;
+    return (i ? "L" : "M") + (i / 3).toFixed(2) + " " + y.toFixed(2);
+  }).join("");
+  return <path data-channel={channel.id} className="trace" d={path} stroke={color(channel)} />;
+});
+
 type Spike = { hz: number; peak: number; c: Channel };
 const PlotLines = memo(function PlotLines({
   channels,
@@ -93,14 +103,7 @@ const PlotLines = memo(function PlotLines({
               d={"M" + (1000 * hz) / span + " 800v-" + (peak * 800) / scale}
             />
           ))
-        : channels.map((c) => {
-            // More than a sample per CSS pixel, including when zoomed out.
-            const path = Array.from({ length: 3001 }, (_, i) => {
-              const y = 400 - voltage(c, (i / 3000) * span) * 100;
-              return (i ? "L" : "M") + (i / 3).toFixed(2) + " " + y.toFixed(2);
-            }).join("");
-            return <path key={c.id} data-channel={c.id} className="trace" d={path} stroke={color(c)} />;
-          })}
+        : channels.map((c) => <Trace key={c.id} channel={c} span={span} />)}
     </svg>
   );
 });

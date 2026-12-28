@@ -43,14 +43,6 @@
   --text-sm--line-height: 1.45;
   --text-base--line-height: 1.5;
   --text-lg--line-height: 1.4;
-  --radius-xs: 0px;
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
-  --radius-xl: 0px;
-  --radius-2xl: 0px;
-  --radius-3xl: 0px;
-  --radius-4xl: 0px;
 
   --text-color-kumo-default: var(--osc-ink);
   --text-color-kumo-strong: light-dark(#10120e, #fff);
@@ -149,7 +141,15 @@
     font-variant-numeric: tabular-nums;
   }
   /* Kumo also ships fixed radii (rounded-full, arbitrary values and squircle). */
-  :where([data-kumo-component], [data-kumo-part], .rounded, [class*="rounded-"], .skeleton-line) {
+  :where(
+    [data-kumo-component],
+    [data-kumo-part],
+    [data-sidebar],
+    .skeleton-line,
+    [class*="kumo-"]:is(.rounded, [class*="rounded-"]),
+    :is([data-kumo-component], [data-kumo-part], .kumo-input-placeholder, .rdp-root)
+      :is(.rounded, [class*="rounded-"])
+  ) {
     border-radius: 0;
   }
   :where(button, a, input, select, summary, [role="option"]) {

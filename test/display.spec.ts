@@ -79,6 +79,29 @@ test("chart and map labels stay readable inside the display", async ({ page }) =
   await expect(hint).toHaveCSS("border-radius", "0px");
 });
 
+test("charts still track their container after changing the page theme", async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 812 });
+  await visit(page, "charts");
+  const display = sample(page, "Chart").locator(".osc-display");
+  await expect(display.locator("canvas").first()).toBeVisible();
+  for (const [mode, width] of [
+    ["Dark mode", 375],
+    ["Light mode", 1200],
+  ] as const) {
+    const initial = await display.evaluate((el) => el.clientWidth);
+    await page.getByRole("button", { name: mode }).click();
+    await page.setViewportSize({ width, height: 812 });
+    await expect.poll(() => display.evaluate((el) => el.clientWidth)).not.toBe(initial);
+    await expect
+      .poll(() =>
+        display.evaluate((el) =>
+          Math.abs(el.clientWidth - (el.querySelector("canvas")?.clientWidth ?? 0)),
+        ),
+      )
+      .toBeLessThanOrEqual(1);
+  }
+});
+
 test("globe markers keep their reading after activation without moving the map", async ({
   page,
   hasTouch,
@@ -110,6 +133,7 @@ test("button sizes, reduced motion and system colors", async ({ page, browserNam
     buttons.slice(0, 4).map((b) => b.getBoundingClientRect().height),
   );
   expect(heights).toEqual(hasTouch ? [30, 34, 38, 44] : [23, 26, 32, 38]);
+  await expect(page.getByRole("tab", { name: "Instrument" })).toHaveCSS("height", heights[1] + "px");
   await group(page, "feedback");
   const spinner = sample(page, "Loader").locator("svg[role=status] circle").first();
   await expect(spinner).toHaveCSS("transform", "none");
@@ -123,5 +147,53 @@ test("button sizes, reduced motion and system colors", async ({ page, browserNam
     await expect(track.locator(".bg-kumo-overlay")).toHaveCSS("forced-color-adjust", "none");
     const chosen = sample(page, "Radio").locator('label:has(.sr-only[aria-checked="true"])');
     await expect(chosen).toHaveCSS("outline-width", "2px");
+    await group(page, "charts");
+    const chart = sample(page, "TimeseriesChart");
+    const canvas = chart.locator("canvas").first();
+    await expect(canvas).toHaveCSS("background-color", "rgb(20, 61, 205)");
+    await expect(canvas).toHaveCSS("forced-color-adjust", "none");
+    await expect(chart.getByRole("button").first()).toHaveCSS("forced-color-adjust", "auto");
   }
+});
+
+test("enlarged navigation and device code fit the narrowest example", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 812 });
+  await visit(page, "navigation");
+  await page.addStyleTag({ content: "html { font-size: 150% }" });
+  const labels = page.locator(
+    '.sheet :is([aria-current="page"], [data-sidebar="menu-button"]) .truncate:visible',
+  );
+  await expect(labels).toHaveCount(4);
+  expect(
+    await labels.evaluateAll((els) =>
+      els.filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent),
+    ),
+  ).toEqual([]);
+  await group(page, "inputs");
+  const secret = sample(page, "SensitiveInput");
+  await secret.getByRole("button", { name: /masked/ }).press("Enter");
+  const input = secret.getByRole("textbox");
+  await expect(input).toBeVisible();
+  expect(await input.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+});
+
+test("unrelated utility classes and listboxes keep their own styles", async ({ page }) => {
+  await visit(page, "inputs");
+  const styles = await page.evaluate(() => {
+    const sibling = document.createElement("div");
+    sibling.innerHTML = `
+      <span class="rounded-full">Status</span>
+      <label class="font-medium">Reading</label>
+      <div role="listbox"><div role="option" aria-selected="true">Range</div></div>`;
+    document.body.append(sibling);
+    const read = () => [
+      getComputedStyle(sibling.querySelector("span")!).borderRadius,
+      getComputedStyle(sibling.querySelector("label")!).textTransform,
+      getComputedStyle(sibling.querySelector('[role="option"]')!).backgroundColor,
+    ];
+    const themed = read();
+    document.documentElement.removeAttribute("data-theme");
+    return { themed, original: read() };
+  });
+  expect(styles.themed).toEqual(styles.original);
 });

@@ -6,9 +6,7 @@ export function Trail() {
   return (
     <div className="stack">
       <Breadcrumbs>
-        <Breadcrumbs.Link href="#instrument">Oscilloscope</Breadcrumbs.Link>
-        <Breadcrumbs.Separator />
-        <Breadcrumbs.Link href="#components">Components</Breadcrumbs.Link>
+        <Breadcrumbs.Link href="#components">Examples</Breadcrumbs.Link>
         <Breadcrumbs.Separator />
         <Breadcrumbs.Current>Navigation</Breadcrumbs.Current>
       </Breadcrumbs>

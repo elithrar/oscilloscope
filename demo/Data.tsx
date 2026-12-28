@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import {
   Button,
   ClipboardText,
@@ -14,6 +14,7 @@ import {
   Table,
   Text,
 } from "@cloudflare/kumo";
+import { LoadBoundary } from "./LoadBoundary";
 import { reference, rms } from "./signals";
 
 export function Results() {
@@ -135,5 +136,30 @@ export function Source() {
         code={".readout {\n  color: var(--osc-ink);\n  font-family: var(--osc-mono);\n}"}
       />
     </div>
+  );
+}
+
+const source = `import {
+  Button,
+  ButtonGroup,
+} from "@cloudflare/kumo";
+import "oscilloscope/styles.css";
+
+export const Trigger = () => (
+  <ButtonGroup aria-label="Run">
+    <Button>Arm</Button>
+    <Button>Stop</Button>
+  </ButtonGroup>
+);`;
+
+const Highlight = lazy(() => import("./Highlight"));
+
+export function Highlighted() {
+  return (
+    <LoadBoundary name="syntax highlighting">
+      <Suspense fallback={<pre className="pending code-pending">{source}</pre>}>
+        <Highlight source={source} />
+      </Suspense>
+    </LoadBoundary>
   );
 }

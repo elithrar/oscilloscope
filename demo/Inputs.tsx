@@ -5,6 +5,7 @@ import {
   DatePicker,
   DateRangePicker,
   Field,
+  InlineCopyText,
   Input,
   InputArea,
   InputGroup,
@@ -98,7 +99,15 @@ export function Notes() {
   );
 }
 export function Secret() {
-  return <SensitiveInput label="Device code" defaultValue="SAMPLE-042" />;
+  const [code, setCode] = useState("SAMPLE-042");
+  return (
+    <div className="device-code">
+      <SensitiveInput label="Device code" value={code} onValueChange={setCode} />
+      <InlineCopyText value={code} disabled={!code}>
+        Copy
+      </InlineCopyText>
+    </div>
+  );
 }
 
 export function Selectors() {

@@ -177,20 +177,65 @@
     font-size: var(--osc-small);
   }
 }
+/* Kumo's masked field is itself a button. Keep its copy action alongside it. */
+.device-code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.25rem 0.75rem;
+  & > :first-child {
+    min-inline-size: 0;
+    flex: 1 1 10.5rem;
+  }
+}
+.device-code [data-kumo-part="copy"] {
+  display: none;
+}
+.device-code [data-kumo-part="masked-container"] :is(input, button) {
+  visibility: hidden;
+}
+.device-code > [data-kumo-component="InlineCopyText"] {
+  min-block-size: var(--osc-key);
+}
 .sheet .rail-demo {
   height: 14rem;
   border: 1px solid var(--osc-rule);
 }
+/* Keep enough space for the labels and the reading at enlarged text sizes. */
+.rail-demo [data-sidebar="sidebar"][data-state="expanded"] {
+  min-inline-size: min(9.25rem, 100% - 5ch);
+  max-inline-size: calc(100% - 5ch);
+  & > [data-sidebar="content-container"],
+  & [data-sidebar="footer"] {
+    min-inline-size: 100%;
+    max-inline-size: 100%;
+  }
+}
 .rail-demo output {
   flex: 1;
+  text-align: center;
+  font-size: var(--osc-label);
   display: grid;
   place-content: center;
 }
 .sheet .osc-display {
   overflow: hidden;
 }
+.osc-display > .pending {
+  display: grid;
+  place-content: center;
+}
+.code-pending {
+  margin: 0;
+  font: 400 var(--osc-label)/1.625 var(--osc-mono);
+  overflow: auto;
+  padding: 0.625rem;
+  background-color: var(--osc-paper);
+  border: 1px solid var(--osc-rule);
+}
 .station {
   display: grid;
+  min-block-size: calc(1lh + 13px);
   grid-template-columns: repeat(auto-fit, minmax(11ch, 1fr));
   gap: 0 8px;
   padding: 6px 12px;
@@ -211,11 +256,11 @@
 .chart-off {
   display: grid;
   place-items: center;
-  height: 245px;
 }
 .chart-legend {
   padding: 4px 16px;
   display: grid;
+  grid-template-rows: minmax(calc(3rem + 4px), auto);
   grid-template-columns: repeat(3, minmax(6rem, 7rem)) 1fr;
   gap: 4px 10px;
   align-items: center;
@@ -232,6 +277,7 @@
 }
 @media (max-width: 740px) {
   .chart-legend {
+    grid-template-rows: repeat(3, minmax(var(--osc-key), auto));
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0 8px;
     & > [role="button"]:last-child {

@@ -16,12 +16,12 @@ const data: TimeseriesData[] = reference.slice(0, 3).map((c) => ({
   data: Array.from({ length: 121 }, (_, i) => [i * 1000, voltage(c, i / 12)]),
 }));
 
-export function Amplitudes() {
+export function Amplitudes({ height }: { height: number }) {
   return (
     <div className="osc-display">
       <Chart
         echarts={engine}
-        height={226}
+        height={height}
         options={{
           ...chart,
           aria: { enabled: true, label: { description: "Peak voltage of the six channels." } },
@@ -40,7 +40,7 @@ export function Amplitudes() {
     </div>
   );
 }
-export function History() {
+export function History({ height }: { height: number }) {
   const [visible, setVisible] = useState(data.map(() => true));
   const active = data.filter((_, i) => visible[i]);
   const showAll = active.length < data.length;
@@ -49,7 +49,7 @@ export function History() {
       {active.length ? (
         <TimeseriesChart
           {...timeseries}
-          height={245}
+          height={height}
           echarts={engine}
           data={active}
           optionUpdateBehavior={{ notMerge: true }}
@@ -64,7 +64,9 @@ export function History() {
           tooltipValueFormat={(v) => v.toFixed(2) + " V"}
         />
       ) : (
-        <output className="chart-off">All channels off</output>
+        <output className="chart-off" style={{ height }}>
+          All channels off
+        </output>
       )}
       <div className="chart-legend">
         {data.map((series, i) => (
@@ -89,7 +91,7 @@ export function History() {
   );
 }
 
-export function Distribution() {
+export function Distribution({ height }: { height: number }) {
   return (
     <figure
       className="osc-display"
@@ -97,7 +99,7 @@ export function Distribution() {
     >
       <SankeyChart
         {...sankey}
-        height={222}
+        height={height}
         echarts={engine}
         nodes={["CH 1", "CH 2", "CH 3", "Raw", "Filtered"].map((name, i) => ({
           name,

@@ -40,7 +40,8 @@
     [data-kumo-component="InlineCopyText"] > svg {
       opacity: 1;
     }
-    :is([role="menu"], [role="listbox"]) :is([role="option"], [role^="menuitem"]) {
+    :is([role="menu"], [role="listbox"]):has([data-kumo-component], [role="option"][class*="kumo-"])
+      :is([role="option"], [role^="menuitem"]) {
       min-block-size: 2.75rem;
     }
     .w-fit.flex-col.select-none:has(.grid-cols-7 button) {
@@ -58,10 +59,6 @@
     :is(input, textarea).kumo-input-placeholder,
     .kumo-input-placeholder :is(input, textarea) {
       --osc-field-font: max(1rem, 16px);
-    }
-    :has(> [data-kumo-part="track"]) > :is(.kumo-tabs-list, [data-kumo-part="track"]),
-    :has(> [data-kumo-component="Tabs"][data-kumo-part="track"]) {
-      min-block-size: var(--osc-key-sm);
     }
   }
 }
@@ -98,6 +95,11 @@
 @media (forced-colors: active) {
   :where([data-theme="oscilloscope"]) {
     --osc-focus: Highlight;
+    /* Canvas pixels keep their palette. Preserve only the base layer's backing. */
+    .osc-display canvas[data-zr-dom-id]:first-of-type {
+      forced-color-adjust: none;
+      background-color: var(--osc-screen);
+    }
     :is(
       [data-kumo-part="popup"],
       [role="dialog"],

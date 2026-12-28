@@ -231,7 +231,12 @@
       opacity: 1;
     }
     & .size-2 {
+      border-radius: 0;
       outline: 1px solid color-mix(in srgb, currentColor 48%, transparent);
+      @media (forced-colors: active) {
+        forced-color-adjust: none;
+        outline-color: CanvasText;
+      }
     }
   }
 
@@ -262,7 +267,8 @@
   .osc-display {
     position: relative;
     isolation: isolate;
-    background-color: #143dcd;
+    --osc-screen: #143dcd;
+    background-color: var(--osc-screen);
     background-image:
       radial-gradient(ellipse at 35% 40%, #2550eb44, transparent 76%),
       repeating-linear-gradient(0deg, #fafaff05 0 1px, transparent 1px 3px);

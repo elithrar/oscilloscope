@@ -108,11 +108,17 @@ test("picker lists fill the menu and stay inside the viewport", async ({ page })
   }
 });
 
-test("keyboard users can reveal and mask the example value", async ({ page }) => {
+test("keyboard users can reveal and mask the example value", async ({ page, browserName }) => {
+  // WebKit on macOS uses Option-Tab to include native buttons.
+  const nextControl = browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
   await visit(page, "inputs");
   const secret = sample(page, "SensitiveInput");
   const masked = secret.locator('[data-kumo-part="masked-container"]');
   await masked.focus();
+  const copy = secret.getByRole("button", { name: "Copy to clipboard" });
+  await expect(masked.getByRole("button")).toHaveCount(0);
+  await masked.press(nextControl);
+  await expect(copy).toBeFocused();
   await masked.press("Enter");
   const value = secret.getByRole("textbox");
   await expect(value).toHaveValue("SAMPLE-042");
@@ -129,8 +135,14 @@ test("keyboard users can reveal and mask the example value", async ({ page }) =>
       },
     }),
   );
-  const copy = secret.getByRole("button", { name: "Copy to clipboard" });
   await copy.focus();
   await copy.press("Enter");
   await expect(page.locator("body")).toHaveAttribute("data-copied", "SAMPLE-042");
+  await masked.press("Enter");
+  await value.fill("SAMPLE-043");
+  await value.press("Escape");
+  await expect(masked).toBeFocused();
+  await masked.press(nextControl);
+  await page.keyboard.press("Enter");
+  await expect(page.locator("body")).toHaveAttribute("data-copied", "SAMPLE-043");
 });

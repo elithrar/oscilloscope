@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   Button,
+  cn,
   DeleteResource,
   Dialog,
   DropdownMenu,
@@ -100,9 +101,7 @@ export function Setup() {
           <div className="stack">
             <Switch label="Minor grid" checked={grid} onCheckedChange={setGrid} />
             <Switch label="Cursor" checked={cursor} onCheckedChange={setCursor} />
-            <div className={"mini-screen osc-display" + (grid ? " graticule" : "")}>
-              {cursor && <i />}
-            </div>
+            <div className={cn("mini-screen osc-display", grid && "graticule")}>{cursor && <i />}</div>
           </div>
         </LayerDialog.Body>
       </LayerDialog.Content>

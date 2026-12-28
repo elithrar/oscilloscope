@@ -16,9 +16,9 @@
   [role="tooltip"] {
     padding: 0.375rem 0.625rem;
   }
-  [role="menu"],
-  .shadow-lg:has(> [role="listbox"]),
-  [role="listbox"].shadow-lg {
+  [role="menu"][data-kumo-component],
+  .shadow-lg:has(> [role="listbox"] [data-kumo-component]),
+  [role="listbox"].shadow-lg:has([data-kumo-component]) {
     padding: 0;
     background: var(--osc-paper);
     box-shadow: var(--osc-float);
@@ -26,8 +26,7 @@
       margin: 0;
     }
   }
-  [role="listbox"],
-  [role="menu"] {
+  :is([role="listbox"], [role="menu"]):has([data-kumo-component], [role="option"][class*="kumo-"]) {
     font-size: var(--osc-label);
     scrollbar-gutter: auto;
     & :is([role="option"], [role^="menuitem"]) {

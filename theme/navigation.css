@@ -20,6 +20,14 @@
   :has(> [data-kumo-component="Tabs"][data-kumo-part="track"]) {
     inline-size: fit-content;
     max-inline-size: 100%;
+    block-size: var(--osc-key);
+    &.h-5\.5 {
+      block-size: var(--osc-key-sm);
+    }
+    & > .kumo-tabs-list,
+    & > [data-kumo-part="track"] {
+      block-size: 100%;
+    }
     box-shadow: 0 0 0 1px var(--osc-edge);
     & [data-kumo-part="track"] {
       background: var(--osc-panel);

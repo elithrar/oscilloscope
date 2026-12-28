@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from "react";
 import { Button, CommandPalette, Select, Sidebar, Toasty } from "@cloudflare/kumo";
 import { MagnifyingGlassIcon, WaveSineIcon, PlugsConnectedIcon, GaugeIcon } from "@phosphor-icons/react";
 import { Keys, Sizes, Scale, Sliders, Radios, Switches, Channels, Trim } from "./Controls";
@@ -18,15 +18,44 @@ import {
 import { Actions, Details, Modal, Setup, Hint, Notices, Remove } from "./Overlays";
 import { Flags, Messages, Levels, Pending, Blank, Type, Logos } from "./Feedback";
 import { Trail, TabStyles, Pages, Contents, ViewChoice } from "./Navigation";
-import { Results, Card, Layout, Diagram, Copy, Source, Disclosure } from "./Data";
+import { Results, Card, Layout, Diagram, Copy, Source, Highlighted, Disclosure } from "./Data";
+import { LoadBoundary } from "./LoadBoundary";
 
-const Highlight = lazy(() => import("./Highlight"));
-const History = lazy(async () => ({ default: (await import("./Charts")).History }));
-const Amplitudes = lazy(async () => ({ default: (await import("./Charts")).Amplitudes }));
-const Distribution = lazy(async () => ({ default: (await import("./Charts")).Distribution }));
-const Locations = lazy(async () => ({ default: (await import("./Maps")).Locations }));
-const Countries = lazy(async () => ({ default: (await import("./Maps")).Countries }));
-const Earth = lazy(async () => ({ default: (await import("./Maps")).Earth }));
+// Reserve the plot and footer while a deep link waits for the engine.
+function lazyPlot(
+  load: () => Promise<{ default: ComponentType<{ height: number }> }>,
+  height: number,
+  footer?: "chart-legend" | "station",
+) {
+  const Plot = lazy(load);
+  return function Display() {
+    return (
+      <Suspense
+        fallback={
+          <div className="osc-display">
+            <div className="pending" style={{ height }}>
+              Loading…
+            </div>
+            {footer && <div className={footer} />}
+          </div>
+        }
+      >
+        <Plot height={height} />
+      </Suspense>
+    );
+  };
+}
+
+const History = lazyPlot(
+  async () => ({ default: (await import("./Charts")).History }),
+  245,
+  "chart-legend",
+);
+const Amplitudes = lazyPlot(async () => ({ default: (await import("./Charts")).Amplitudes }), 226);
+const Distribution = lazyPlot(async () => ({ default: (await import("./Charts")).Distribution }), 222);
+const Locations = lazyPlot(async () => ({ default: (await import("./Maps")).Locations }), 250);
+const Countries = lazyPlot(async () => ({ default: (await import("./Maps")).Countries }), 250);
+const Earth = lazyPlot(async () => ({ default: (await import("./Maps")).Earth }), 300, "station");
 
 type Page = {
   id: string;
@@ -126,7 +155,7 @@ const pages: Page[] = [
       ["Text", Type],
       ["ClipboardText InlineCopyText", Copy],
       ["Code CodeBlock", Source, true],
-      ["CodeHighlighted", Highlight, true],
+      ["CodeHighlighted", Highlighted, true],
       ["CloudflareLogo PoweredByCloudflare", Logos, true],
     ],
   },
@@ -209,21 +238,34 @@ function MiniSidebar() {
 function Find({ shortcut = false }: { shortcut?: boolean }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const trigger = useRef<HTMLButtonElement>(null);
+  const returnTo = useRef<HTMLElement | null>(null);
   useEffect(() => {
     if (!shortcut) return;
     function launch(e: KeyboardEvent) {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      if (!e.isComposing && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setOpen((v) => !v);
+        if (!open) {
+          const active = document.activeElement;
+          returnTo.current =
+            active instanceof HTMLElement && active !== document.body ? active : trigger.current;
+        }
+        setOpen(!open);
       }
     }
     window.addEventListener("keydown", launch);
     return () => window.removeEventListener("keydown", launch);
-  }, [shortcut]);
+  }, [shortcut, open]);
   function choose(hit: (typeof index)[number]) {
+    const hash = "#components/" + hit.page.id + "/" + hit.name;
+    // A new route takes focus itself. The current hash won't fire hashchange.
+    returnTo.current =
+      location.hash === hash
+        ? document.querySelector<HTMLElement>(`[data-examples~="${hit.name}"]`)
+        : null;
     setOpen(false);
     setQuery("");
-    window.location.assign("#components/" + hit.page.id + "/" + hit.name);
+    window.location.assign(hash);
   }
   return (
     <>
@@ -231,7 +273,11 @@ function Find({ shortcut = false }: { shortcut?: boolean }) {
         size="sm"
         icon={MagnifyingGlassIcon}
         aria-label={shortcut ? "Find component" : "Open palette"}
-        onClick={() => setOpen(true)}
+        ref={trigger}
+        onClick={(event) => {
+          returnTo.current = event.currentTarget;
+          setOpen(true);
+        }}
       >
         {shortcut ? (
           <span>
@@ -244,6 +290,12 @@ function Find({ shortcut = false }: { shortcut?: boolean }) {
       <CommandPalette.Root
         open={open}
         onOpenChange={setOpen}
+        finalFocus={() => {
+          const target = returnTo.current;
+          // Kumo restores focus without scrolling. A repeated result can be offscreen.
+          if (target?.hasAttribute("data-examples")) target.scrollIntoView({ block: "center" });
+          return target ?? false;
+        }}
         items={index.filter((entry) => entry.name.toLowerCase().includes(query.toLowerCase().trim()))}
         itemToStringValue={(hit) => hit.name}
         value={query}
@@ -310,27 +362,27 @@ export default function Catalogue({ route }: { route: string }) {
             />
           </div>
         </div>
-        <section className="sheet" aria-label={current.label}>
-          {current.examples.map(([names, Example, wide]) => (
-            <article
-              key={names}
-              data-examples={names}
-              className={wide ? "wide" : undefined}
-              tabIndex={-1}
-            >
-              <h2>
-                {names.split(" ").map((name) => (
-                  <a href={"#components/" + current.id + "/" + name} key={name}>
-                    {name.replace(/([a-z])([A-Z])/g, "$1 $2")}
-                  </a>
-                ))}
-              </h2>
-              <Suspense fallback={<p className="pending">Loading…</p>}>
+        <LoadBoundary key={current.id} name={current.label}>
+          <section className="sheet" aria-label={current.label}>
+            {current.examples.map(([names, Example, wide]) => (
+              <article
+                key={names}
+                data-examples={names}
+                className={wide ? "wide" : undefined}
+                tabIndex={-1}
+              >
+                <h2>
+                  {names.split(" ").map((name) => (
+                    <a href={"#components/" + current.id + "/" + name} key={name}>
+                      {name.replace(/([a-z])([A-Z])/g, "$1 $2")}
+                    </a>
+                  ))}
+                </h2>
                 <Example />
-              </Suspense>
-            </article>
-          ))}
-        </section>
+              </article>
+            ))}
+          </section>
+        </LoadBoundary>
       </div>
     </Toasty>
   );

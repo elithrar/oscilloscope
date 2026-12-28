@@ -5,6 +5,7 @@ import { Tabs } from "@cloudflare/kumo/components/tabs";
 import { Tooltip, TooltipProvider } from "@cloudflare/kumo/components/tooltip";
 import { GithubLogoIcon, MoonIcon, SunIcon } from "@phosphor-icons/react";
 import { Instrument } from "./Instrument";
+import { LoadBoundary } from "./LoadBoundary";
 import "oscilloscope/styles.css";
 import "./demo.css";
 // Loading the shell styles together avoids a zero-width pass on first navigation in WebKit.
@@ -16,8 +17,11 @@ function App() {
   const [route, setRoute] = useState(location.hash);
   const [dark, setDark] = useState(document.documentElement.dataset.mode === "dark");
   const catalogue = route.startsWith("#components");
+  // A catalogue deep link doesn't need a plot. After the first visit, keep edits on Back.
+  const [visitedInstrument, setVisitedInstrument] = useState(!catalogue);
   useEffect(() => {
     function navigate() {
+      if (!location.hash.startsWith("#components")) setVisitedInstrument(true);
       setRoute(location.hash);
       window.scrollTo(0, 0);
     }
@@ -57,36 +61,46 @@ function App() {
             }}
           />
           <div className="utilities">
-            <Tooltip content={dark ? "Light mode" : "Dark mode"} asChild>
-              <Button
-                size="sm"
-                aria-label={dark ? "Light mode" : "Dark mode"}
-                shape="square"
-                onClick={toggle}
-              >
-                {dark ? <SunIcon size={16} /> : <MoonIcon size={16} />}
-              </Button>
+            <Tooltip
+              content={dark ? "Light mode" : "Dark mode"}
+              render={
+                <Button
+                  size="sm"
+                  aria-label={dark ? "Light mode" : "Dark mode"}
+                  shape="square"
+                  onClick={toggle}
+                />
+              }
+            >
+              {dark ? <SunIcon size={16} /> : <MoonIcon size={16} />}
             </Tooltip>
-            <Tooltip content="Install from GitHub" asChild>
-              <LinkButton
-                variant="secondary"
-                shape="square"
-                aria-label="Install from GitHub"
-                size="sm"
-                href={repository + "#install"}
-              >
-                <GithubLogoIcon size={17} />
-              </LinkButton>
+            <Tooltip
+              content="Install from GitHub"
+              render={
+                <LinkButton
+                  variant="secondary"
+                  shape="square"
+                  aria-label="Install from GitHub"
+                  size="sm"
+                  href={repository + "#install"}
+                />
+              }
+            >
+              <GithubLogoIcon size={17} />
             </Tooltip>
           </div>
         </header>
-        <section hidden={catalogue} aria-label="Instrument">
-          <Instrument />
-        </section>
+        {visitedInstrument && (
+          <section hidden={catalogue} aria-label="Instrument">
+            <Instrument />
+          </section>
+        )}
         {catalogue && (
-          <Suspense fallback={<p className="pending">Loading components…</p>}>
-            <Catalogue route={route} />
-          </Suspense>
+          <LoadBoundary name="the catalogue">
+            <Suspense fallback={<p className="pending">Loading components…</p>}>
+              <Catalogue route={route} />
+            </Suspense>
+          </LoadBoundary>
         )}
       </main>
     </TooltipProvider>

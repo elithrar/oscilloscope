@@ -198,8 +198,8 @@
       background-color: var(--osc-shade);
     }
   }
-  :is(label, legend).font-medium,
-  .font-medium:has(> label),
+  :is(label, legend).font-medium.text-kumo-default,
+  .font-medium.text-kumo-default:has(> label),
   fieldset:has(> [data-kumo-part="items"]) > .font-medium,
   div[id$="-label"].font-medium.text-kumo-default,
   [data-kumo-component="Select"][data-kumo-part="trigger"],
@@ -214,6 +214,9 @@
     &[aria-expanded="true"] {
       box-shadow: var(--osc-well);
     }
+  }
+  [data-kumo-component="SensitiveInput"][data-kumo-part="copy"] {
+    min-block-size: 24px;
   }
   [data-kumo-component="SensitiveInput"][data-kumo-part="toggle-visibility"],
   [data-kumo-component="Combobox"]:is([data-kumo-part="clear"], [data-kumo-part="chip-remove"]) {

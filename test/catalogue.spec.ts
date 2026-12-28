@@ -96,7 +96,27 @@ test("the theme applies in the command portal and routes to an individual exampl
   await search.press("Enter");
   await expect(page).toHaveURL(/#components\/inputs\/TagInput$/);
   await expect(sample(page, "TagInput")).toBeInViewport();
+  await expect(sample(page, "TagInput")).toBeFocused();
   await expect(palette).toHaveCount(0);
+  // Selecting the same result again doesn't dispatch another hashchange.
+  await page.getByRole("button", { name: "Find component" }).click();
+  await search.fill("taginput");
+  await search.press("Enter");
+  await expect(palette).toHaveCount(0);
+  await expect(sample(page, "TagInput").and(page.locator(":focus-within"))).toBeInViewport();
+});
+
+test("cancelling Find returns focus to its button or shortcut origin", async ({ page }) => {
+  await visit(page, "controls");
+  const find = page.getByRole("button", { name: "Find component" });
+  const origin = sample(page, "Button").getByRole("button", { name: "Hold" });
+  const search = page.getByRole("dialog").getByRole("combobox");
+  for (const opener of [find, origin]) {
+    await opener.press(opener === find ? "Enter" : "Control+k");
+    await expect(search).toBeFocused();
+    await search.press("Escape");
+    await expect(opener).toBeFocused();
+  }
 });
 
 test("switching groups works with desktop links and the phone selector", async ({ page, isMobile }) => {
@@ -142,20 +162,10 @@ test("light and dark text, interactive controls and scroll regions", async ({ pa
       const results = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
         .analyze();
-      // In 2.22.0 Kumo itself puts copy and reveal buttons inside the
-      // masked button. Only that node is expected. Test both actions separately.
       const violations = results.violations.flatMap((v) =>
         v.nodes.map((n) => ({ id: v.id, html: n.html.slice(0, 180), reason: n.failureSummary })),
       );
-      const unexpected = violations.filter(
-        (v) =>
-          !(
-            id === "inputs" &&
-            v.id === "nested-interactive" &&
-            v.html.includes('data-kumo-part="masked-container"')
-          ),
-      );
-      expect.soft(unexpected, id + " / " + (dark ? "dark" : "light")).toEqual([]);
+      expect.soft(violations, id + " / " + (dark ? "dark" : "light")).toEqual([]);
     }
   }
 });
