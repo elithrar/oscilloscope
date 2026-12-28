@@ -54,8 +54,14 @@
   scroll-margin: 1rem;
 }
 .sheet article:focus {
-  outline: 2px solid var(--osc-link);
-  outline-offset: -3px;
+  outline: none;
+}
+/* Search and deep links focus the example. Mark its heading, even on a long page. */
+.sheet article:focus-visible > h2 a {
+  color: var(--osc-link);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
 }
 .sheet .wide {
   grid-column: 1/-1;
@@ -115,6 +121,18 @@
 .sheet .view-switch {
   height: var(--osc-key);
 }
+.contents-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.625rem;
+}
+.contents-title output {
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--osc-ink);
+}
 .sheet .grow-lines {
   flex: 1;
   min-width: 6rem;
@@ -125,6 +143,14 @@
 .logotype {
   width: 160px;
   height: auto;
+}
+.source > .absolute:focus-within {
+  opacity: 1;
+}
+@media (hover: none) {
+  .source > .absolute {
+    opacity: 1;
+  }
 }
 .sheet .scroller {
   overflow: auto;
@@ -152,8 +178,7 @@
   }
 }
 .sheet .rail-demo {
-  min-height: 190px;
-  height: 200px;
+  height: 14rem;
   border: 1px solid var(--osc-rule);
 }
 .rail-demo output {
@@ -200,13 +225,18 @@
     justify-self: end;
     gap: 4px;
     width: 6rem;
+    & > div:last-child {
+      padding-inline-start: 1rem;
+    }
   }
 }
 @media (max-width: 740px) {
   .chart-legend {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 8px;
     & > [role="button"]:last-child {
-      justify-self: start;
+      grid-area: 1 / 2 / 4 / 3;
+      justify-self: end;
     }
   }
 }
@@ -304,5 +334,12 @@
   }
   .sheet .logotype {
     max-width: 60%;
+  }
+}
+@media (max-width: 360px) {
+  .sheet article > h2:first-child {
+    font-size: var(--osc-small);
+    gap: 6px;
+    letter-spacing: 0.035em;
   }
 }

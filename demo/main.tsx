@@ -7,6 +7,8 @@ import { GithubLogoIcon, MoonIcon, SunIcon } from "@phosphor-icons/react";
 import { Instrument } from "./Instrument";
 import "oscilloscope/styles.css";
 import "./demo.css";
+// Loading the shell styles together avoids a zero-width pass on first navigation in WebKit.
+import "./catalogue.css";
 
 const Catalogue = lazy(() => import("./Catalogue"));
 const repository = "https://github.com/elithrar/oscilloscope";

@@ -58,6 +58,34 @@ test("changing channels updates the trace, the readings and the spectrum", async
   await contained(page);
 });
 
+test("showing more traces keeps the channel controls in place on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await visit(page);
+  const table = page.getByRole("table", { name: "Signal channels" });
+  const top = () => table.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  const start = await top();
+  for (const channel of [4, 5, 6]) {
+    await table.getByRole("checkbox", { name: "Show CH " + channel, exact: true }).click();
+    await expect(page.locator(".legend > span")).toHaveCount(channel);
+    expect(await top()).toBe(start);
+  }
+  await page.getByRole("tab", { name: "Spectrum" }).click();
+  expect(await top()).toBe(start);
+  await contained(page);
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.addStyleTag({ content: "html { font-size: 150% }" });
+  await expect(page.getByRole("combobox", { name: "Frequency scale" })).toBeVisible();
+  await contained(page);
+  await page.setViewportSize({ width: 320, height: 812 });
+  await page.addStyleTag({ content: "html { font-size: 100% }" });
+  const plot = page.getByRole("tablist", { name: "Plot" });
+  await expect(plot.getByRole("tab", { selected: true })).toHaveCSS(
+    "background-color",
+    "rgb(245, 247, 255)",
+  );
+  await expect(plot).not.toHaveAttribute("data-overflowing");
+});
+
 test("the plot has a keyboard and pointer readout", async ({ page, hasTouch }) => {
   await visit(page);
   const cursor = page.getByRole("slider", { name: "Plot cursor" });

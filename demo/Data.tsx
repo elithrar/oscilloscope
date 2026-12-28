@@ -31,7 +31,9 @@ export function Results() {
             />
             <Table.Head sticky="left">Trace</Table.Head>
             <Table.Head>Waveform</Table.Head>
-            <Table.Head>Hz</Table.Head>
+            <Table.Head>
+              <span className="unit">Hz</span>
+            </Table.Head>
             <Table.Head>Peak V</Table.Head>
             <Table.Head>RMS V</Table.Head>
           </Table.Row>
@@ -130,7 +132,7 @@ export function Source() {
       <Code code="npm install github:elithrar/oscilloscope#main" lang="bash" />
       <CodeBlock
         lang="css"
-        code={".readout {\n  color: var(--osc-ink);\n  font-variant-numeric: tabular-nums;\n}"}
+        code={".readout {\n  color: var(--osc-ink);\n  font-family: var(--osc-mono);\n}"}
       />
     </div>
   );

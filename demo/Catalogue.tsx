@@ -19,7 +19,6 @@ import { Actions, Details, Modal, Setup, Hint, Notices, Remove } from "./Overlay
 import { Flags, Messages, Levels, Pending, Blank, Type, Logos } from "./Feedback";
 import { Trail, TabStyles, Pages, Contents, ViewChoice } from "./Navigation";
 import { Results, Card, Layout, Diagram, Copy, Source, Disclosure } from "./Data";
-import "./catalogue.css";
 
 const Highlight = lazy(() => import("./Highlight"));
 const History = lazy(async () => ({ default: (await import("./Charts")).History }));

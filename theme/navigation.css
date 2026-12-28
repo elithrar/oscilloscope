@@ -27,13 +27,21 @@
     & [data-kumo-part="tab"] + [data-kumo-part="tab"] {
       box-shadow: inset 1px 0 var(--osc-edge);
     }
-    & [data-kumo-part="indicator"] {
-      background: var(--osc-ink);
-      box-shadow: none;
+    /* A measured pill can extend beyond a resized list and trigger a false
+       overflow button. Paint the selection on the tab itself. */
+    & > .kumo-tabs-list > [data-kumo-part="indicator"] {
+      display: none;
     }
-    & [role="tab"][aria-selected="true"] {
+    & > .kumo-tabs-list > [role="tab"][aria-selected="true"] {
+      background-color: var(--osc-ink);
       color: var(--osc-panel);
       outline-color: currentColor;
+    }
+    & > .kumo-tabs-list[data-overflowing] {
+      top: 0;
+      height: 100%;
+      margin-inline: 0;
+      padding: 0;
     }
   }
   [data-kumo-component="Toolbar"] {

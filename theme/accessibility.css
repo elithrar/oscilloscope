@@ -22,7 +22,12 @@
       outline: none;
     }
   }
-  :where([data-kumo-part="tab"], [data-kumo-part="menu-button"], .rdp-day_button):focus-visible {
+  :where(
+    [data-kumo-part="tab"],
+    [data-kumo-part="menu-button"],
+    .rdp-day_button,
+    pre.shiki
+  ):focus-visible {
     outline-offset: -3px;
   }
 }
@@ -32,6 +37,9 @@
     --osc-key-sm: 2.125rem;
     --osc-key: 2.375rem;
     --osc-key-lg: 2.75rem;
+    [data-kumo-component="InlineCopyText"] > svg {
+      opacity: 1;
+    }
     :is([role="menu"], [role="listbox"]) :is([role="option"], [role^="menuitem"]) {
       min-block-size: 2.75rem;
     }

@@ -191,6 +191,8 @@
       min-inline-size: min(100%, 14ch);
     }
     & .bg-kumo-overlay:has([data-kumo-part="chip-remove"]) {
+      min-block-size: 1.5rem;
+      block-size: auto;
       max-inline-size: 100%;
       overflow-wrap: anywhere;
       background-color: var(--osc-shade);

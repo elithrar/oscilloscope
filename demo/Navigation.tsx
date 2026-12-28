@@ -69,24 +69,24 @@ export function Pages() {
 export function Contents() {
   const active = location.hash.split("/")[3] ?? "Sampling";
   return (
-    <div className="row">
-      <TableOfContents>
-        <TableOfContents.Title>Acquisition</TableOfContents.Title>
-        <TableOfContents.List>
-          {["Trigger", "Sampling", "Timing"].map((name) => (
-            <TableOfContents.Item
-              key={name}
-              active={name === active}
-              href={"#components/navigation/TableOfContents/" + name}
-            >
-              {name}
-            </TableOfContents.Item>
-          ))}
-        </TableOfContents.List>
-      </TableOfContents>
-      <output>
-        {active === "Trigger" ? "Rising edge" : active === "Sampling" ? "25 kS/s" : "10 ms"}
-      </output>
-    </div>
+    <TableOfContents>
+      <TableOfContents.Title className="contents-title">
+        Acquisition
+        <output>
+          {active === "Trigger" ? "Rising edge" : active === "Sampling" ? "25 kS/s" : "10 ms"}
+        </output>
+      </TableOfContents.Title>
+      <TableOfContents.List>
+        {["Trigger", "Sampling", "Timing"].map((name) => (
+          <TableOfContents.Item
+            key={name}
+            active={name === active}
+            href={"#components/navigation/TableOfContents/" + name}
+          >
+            {name}
+          </TableOfContents.Item>
+        ))}
+      </TableOfContents.List>
+    </TableOfContents>
   );
 }

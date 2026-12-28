@@ -1,16 +1,22 @@
 import { CodeHighlighted, ShikiProvider } from "@cloudflare/kumo/code";
 
-const source = `import { Button } from "@cloudflare/kumo";
+const source = `import {
+  Button,
+  ButtonGroup,
+} from "@cloudflare/kumo";
 import "oscilloscope/styles.css";
 
-export function Trigger() {
-  return <Button variant="primary">Arm trigger</Button>;
-}`;
+export const Trigger = () => (
+  <ButtonGroup aria-label="Run">
+    <Button>Arm</Button>
+    <Button>Stop</Button>
+  </ButtonGroup>
+);`;
 
 export default function Highlight() {
   return (
     <ShikiProvider engine="javascript" languages={["tsx"]}>
-      <CodeHighlighted lang="tsx" code={source} showLineNumbers showCopyButton />
+      <CodeHighlighted className="source" lang="tsx" code={source} showLineNumbers showCopyButton />
     </ShikiProvider>
   );
 }

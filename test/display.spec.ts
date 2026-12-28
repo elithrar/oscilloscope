@@ -1,5 +1,49 @@
 import { expect, group, sample, test, visit } from "./helpers";
 
+test("numbered code fits a phone and keeps the keyboard focus on the content", async ({
+  page,
+  hasTouch,
+}) => {
+  await page.setViewportSize({ width: 320, height: 812 });
+  await visit(page, "type/CodeHighlighted");
+  const example = sample(page, "CodeHighlighted");
+  const pre = example.locator("pre.shiki");
+  await expect(pre).toBeVisible();
+  await expect(example).toBeFocused();
+  await expect(example).toHaveCSS("outline-style", "none");
+  const layout = await example.evaluate((el) => {
+    const text = (node: Element) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      return range.getBoundingClientRect();
+    };
+    const gutter = el.querySelector(".kumo-line-numbers")!;
+    const code = el.querySelector("pre.shiki")!;
+    const number = text(gutter.lastElementChild!);
+    const line = text(code.querySelector(".line:last-child")!);
+    return {
+      inset: Math.round(number.left - gutter.getBoundingClientRect().left),
+      gap: Math.round(line.left - number.right),
+      offset: Math.round(Math.abs(number.top - line.top)),
+      overflow: code.scrollWidth - code.clientWidth,
+    };
+  });
+  expect(layout).toEqual({ inset: 10, gap: 8, offset: 0, overflow: 0 });
+  if (hasTouch) await expect(example.locator(".source > .absolute")).toHaveCSS("opacity", "1");
+  await example.getByRole("link").press("Tab");
+  await expect(pre).toBeFocused();
+  await expect(pre).toHaveCSS("outline-style", "solid");
+});
+
+test("the last calendar column fits even with enlarged text", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await visit(page, "pickers");
+  await page.addStyleTag({ content: "html { font-size: 150% }" });
+  const calendar = sample(page, "DatePicker").locator(".rdp-root");
+  await expect(calendar).toBeVisible();
+  expect(await calendar.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+});
+
 test("chart and map labels stay readable inside the display", async ({ page }) => {
   await visit(page, "charts");
   const series = sample(page, "TimeseriesChart").locator("canvas");

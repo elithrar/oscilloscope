@@ -12,6 +12,7 @@ body {
   isolation: isolate;
 }
 .case {
+  container: instrument / inline-size;
   --pad: clamp(14px, 1.45vw, 25px);
   margin: 0 auto;
   max-width: 1680px;
@@ -178,7 +179,7 @@ h2 {
 }
 .screen {
   display: grid;
-  margin: 12px 13px 12px 0;
+  margin: 12px max(13px, 2ch) 12px 0;
   grid-template-columns: 2.25em minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) 1em;
   column-gap: 12px;
@@ -395,12 +396,12 @@ table.channels {
   white-space: nowrap;
   font-weight: 500;
 }
-@media (max-width: 1080px) {
+@container instrument (width <= 64rem) {
   .voltage-scale {
     display: none;
   }
 }
-@media (max-width: 980px) {
+@container instrument (width <= 58rem) {
   table.channels {
     & :is(th, td) {
       padding: 6px;
@@ -410,7 +411,7 @@ table.channels {
     }
   }
 }
-@media (max-width: 850px) {
+@container instrument (width <= 50rem) {
   h1 span {
     display: none;
   }
@@ -429,11 +430,15 @@ table.channels {
     outline: none;
     min-height: 100svh;
   }
+}
+/* Switch to the compact controls when the text grows, too. */
+@container instrument (width <= 44rem) {
   .screen {
     height: clamp(220px, 35svh, 340px);
-    grid-template-columns: 1.25em minmax(0, 1fr);
+    /* The widest spectrum labels are 3.5 on the left and 2000 at the right. */
+    grid-template-columns: 3ch minmax(0, 1fr);
     column-gap: 8px;
-    margin-right: 10px;
+    margin-right: 2ch;
   }
   .scope {
     padding: 9px 10px;
@@ -480,6 +485,7 @@ table.channels {
   .bench {
     padding-block: 10px;
     gap: 8px;
+    flex-wrap: wrap;
   }
   .timebase-keys,
   .visibility-keys {
@@ -563,18 +569,20 @@ table.channels {
     padding-inline: 2px;
   }
 }
-@media (max-width: 530px) {
+@container instrument (width <= 32rem) {
   .mast {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     row-gap: 8px;
   }
   .mast .utilities {
     grid-area: 1/2;
   }
-  .mast h1 span {
-    display: inline;
-    font-size: var(--osc-small);
+  @container instrument (width >= 19rem) {
+    .mast h1 span {
+      display: inline;
+      font-size: var(--osc-small);
+    }
   }
   .mast > :has(> .kumo-tabs-list) {
     grid-area: 2/1/3/3;
@@ -604,19 +612,27 @@ table.channels {
   }
   .plot-footer {
     gap: 5px;
+    flex-wrap: nowrap;
   }
   .plot-footer > span {
     margin-inline-start: auto;
+    text-align: end;
   }
   .plot-footer .legend {
-    justify-content: space-between;
-    max-width: 100%;
+    /* Leave room for all six keys without shifting the controls on a tap. */
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
+    gap: 4px 9px;
+    min-height: calc(2lh + 4px);
+    align-content: center;
   }
 }
 @media (max-width: 375px) {
   .case {
     padding-inline: 6px;
   }
+}
+@container instrument (width <= 23rem) {
   .scope {
     padding-inline: 6px;
   }
@@ -625,10 +641,9 @@ table.channels {
   }
   table.channels .waveform {
     font-size: var(--osc-small);
-    padding-inline: 4px;
-  }
-  .bench .timebase {
-    width: 6.5rem;
+    padding-inline: 3px;
+    gap: 2px;
+    letter-spacing: normal;
   }
   .bench {
     gap: 5px;
@@ -638,6 +653,39 @@ table.channels {
   }
   .scope-header {
     font-size: 0.625rem;
+  }
+}
+/* A narrow phone with larger text needs two rows for the scale controls. */
+@container instrument (width < 19rem) {
+  .scope-header {
+    grid-template-columns: 1fr 1fr;
+    & > :has(> .kumo-tabs-list) {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      justify-self: center;
+    }
+  }
+  .bench h2 {
+    flex-basis: 100%;
+  }
+  .bench .rule {
+    display: none;
+  }
+  .timebase-picker {
+    flex: 1;
+  }
+  .bench .timebase {
+    width: 100%;
+  }
+  table.channels thead small {
+    display: block;
+  }
+  .plot-footer {
+    flex-wrap: wrap;
+    & .legend {
+      width: 100%;
+      justify-content: space-between;
+    }
   }
 }
 @media (forced-colors: active) {
