@@ -75,6 +75,34 @@ test("the plot has a keyboard and pointer readout", async ({ page, hasTouch }) =
   await expect(page.locator(".cursor i")).toHaveCount(3);
 });
 
+test("a touch readout survives Safari's follow-up mouse press until dismissal", async ({ page }) => {
+  await visit(page);
+  const plot = page.locator(".plot");
+  const cursor = page.getByRole("slider", { name: "Plot cursor" });
+  // Desktop WebKit omits the compatibility mousedown sent by iOS after touchend.
+  const tap = async (offset: number) => {
+    const allowed = await plot.evaluate((el, x) => {
+      const clientX = el.getBoundingClientRect().left + x;
+      const init = { bubbles: true, cancelable: true, clientX, pointerType: "touch", isPrimary: true };
+      el.dispatchEvent(new PointerEvent("pointerdown", init));
+      el.dispatchEvent(new PointerEvent("pointerup", init));
+      return el.dispatchEvent(new MouseEvent("mousedown", init));
+    }, offset);
+    expect(allowed).toBe(false);
+    await expect(cursor).toBeFocused();
+    await expect(page.locator(".point")).toBeVisible();
+  };
+  await tap(40);
+  const first = await cursor.inputValue();
+  await tap(160);
+  expect(await cursor.inputValue()).not.toBe(first);
+  await plot.dispatchEvent("pointercancel", { pointerType: "touch" });
+  await expect(page.locator(".point")).toHaveCount(0);
+  await tap(100);
+  await page.locator(".plot-footer").click();
+  await expect(page.locator(".point")).toHaveCount(0);
+});
+
 test("display mode persists, narrow layouts fit, and touch inputs stay legible", async ({
   page,
   hasTouch,

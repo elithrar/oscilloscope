@@ -179,9 +179,9 @@ function Plot({
         <div
           className="plot"
           onPointerMove={point}
+          // iOS Safari can send a mouse press after touchend and blur the range.
+          onMouseDownCapture={(event) => event.preventDefault()}
           onPointerDown={(event) => {
-            // Preserve the keyboard cursor's focus through the synthetic tap.
-            event.preventDefault();
             event.currentTarget.querySelector("input")?.focus({ preventScroll: true });
             point(event);
           }}

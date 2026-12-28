@@ -164,6 +164,25 @@
 .sheet .osc-display {
   overflow: hidden;
 }
+.station {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11ch, 1fr));
+  gap: 0 8px;
+  padding: 6px 12px;
+  border-top: 1px solid #ffffff47;
+  font-size: var(--osc-label);
+}
+.station > :last-child {
+  text-align: end;
+}
+@media (pointer: coarse) {
+  /* Include a transparent hit area around each dot without enlarging the marker. */
+  .sheet [data-globe-marker-interactive="true"] {
+    vector-effect: non-scaling-stroke;
+    stroke: transparent;
+    stroke-width: 20px;
+  }
+}
 .chart-off {
   display: grid;
   place-items: center;

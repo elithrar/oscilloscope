@@ -208,6 +208,8 @@ h2 {
   position: relative;
   cursor: crosshair;
   touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none;
+  user-select: none;
   background: #08279526;
 }
 .plot input,

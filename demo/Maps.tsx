@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { BubbleMap, ChoroplethMap, GlobeMap, type MapGeoJson } from "@cloudflare/kumo/components/chart";
 import type { Position } from "geojson";
 import { feature } from "topojson-client";
@@ -48,6 +49,8 @@ const stations = [
   { name: "Sydney", longitude: 151.21, latitude: -33.87, count: 21 },
 ];
 
+const sampleCount = stations.reduce((sum, station) => sum + station.count, 0);
+
 const samples = geoJson.features.map((f, i) => ({
   name: String(f.properties?.name),
   count: (i * 43 + 5) % 100,
@@ -89,9 +92,30 @@ export function Countries() {
   );
 }
 export function Earth() {
+  const [selected, setSelected] = useState<string>();
+  const station = stations.find((s) => s.name === selected);
   return (
     <div className="osc-display">
-      <GlobeMap {...globe} height={300} markers={stations} defaultRotation={[30, -22, 0]} />
+      <GlobeMap
+        {...globe}
+        height={300}
+        markers={stations}
+        defaultRotation={[30, -22, 0]}
+        onMarkerClick={(marker) => setSelected(marker.name)}
+        onUserRotationChange={() => setSelected(undefined)}
+      />
+      <output className="station">
+        <span>{station?.name ?? `${stations.length} stations`}</span>{" "}
+        <span>{station?.count ?? sampleCount} samples</span>
+      </output>
+      {/* Interactive GlobeMap only exposes markers on the visible hemisphere. */}
+      <ul className="sr-only" aria-label="All stations">
+        {stations.map(({ name, latitude, longitude, count }) => (
+          <li key={name}>
+            {name} ({latitude}, {longitude}) · {count} samples
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

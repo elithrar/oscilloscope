@@ -35,6 +35,30 @@ test("chart and map labels stay readable inside the display", async ({ page }) =
   await expect(hint).toHaveCSS("border-radius", "0px");
 });
 
+test("globe markers keep their reading after activation without moving the map", async ({
+  page,
+  hasTouch,
+}) => {
+  await visit(page, "maps");
+  if (hasTouch) {
+    await page.setViewportSize({ width: 320, height: 812 });
+    await page.addStyleTag({ content: "html { font-size: 150% }" });
+  }
+  const globe = sample(page, "GlobeMap");
+  const marker = globe.getByRole("button", { name: /São Paulo/ });
+  await expect(marker).toBeVisible();
+  const reading = globe.locator("output");
+  await expect(reading).toHaveText("7 stations 251 samples");
+  await expect(globe.getByRole("listitem")).toHaveCount(7);
+  const position = await globe.boundingBox();
+  if (hasTouch) await marker.tap();
+  else await marker.press("Enter");
+  await expect(reading).toHaveText("São Paulo 24 samples");
+  expect(await globe.boundingBox()).toEqual(position);
+  await globe.getByRole("group", { name: "Interactive globe map" }).press("ArrowRight");
+  await expect(reading).toHaveText("7 stations 251 samples");
+});
+
 test("button sizes, reduced motion and system colors", async ({ page, browserName, hasTouch }) => {
   await visit(page, "controls");
   const sizes = sample(page, "RefreshButton").getByRole("button");
