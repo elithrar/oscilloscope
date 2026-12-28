@@ -47,3 +47,12 @@ Already importing Kumo's CSS? Import `oscilloscope/theme.css` after it instead.
 Try the [instrument](https://oscilloscope.questionable.services/) or browse the [component catalogue](https://oscilloscope.questionable.services/components/). Press **⌘ K** or **Ctrl K** in the catalogue to jump to an example.
 
 Run `npm ci && npm run dev` from a clone to try it locally.
+
+## Dense displays
+
+- `<Table.Header variant="compact">` applies the same vertical padding to header and body cells. Set `--osc-compact-padding` on the table to change it, for example `0px` when the controls set the row height.
+- A Kumo `ButtonGroup` inside `.osc-display` uses light keys on blue. Small keys retain a 34 px touch target around the 24 px face.
+- A small `Select` uses less space around the value and caret. Constrain the field to the available width to truncate long values. The menu keeps full labels.
+- Fira Mono includes Greek and mathematical symbols such as Δ and ≥ at both weights. The browser loads each subset on demand.
+
+For an SVG plot with fixed trace colors, put `className="osc-plot"` on the SVG inside `.osc-display`. This preserves the blue background in forced colors. Leave the class off icons and plots that already adapt to system colors.

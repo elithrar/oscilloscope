@@ -125,6 +125,33 @@
     }
   }
 
+  /* Grouped keys sit directly on the blue display. Keep the panel palette
+     and the usual touch sizes everywhere else. */
+  .osc-display [data-kumo-component="ButtonGroup"] {
+    --osc-ink: #f6f8ff;
+    --osc-panel: #1036b3;
+    --osc-edge: #c2d1ff;
+    --osc-paper: transparent;
+    --osc-lit: #ffffff24;
+    --osc-link: white;
+    --osc-focus: #ffdf72;
+    --text-color-kumo-default: white;
+    --osc-key-sm: var(--osc-key-xs);
+    @media (pointer: coarse) {
+      --osc-key-sm: 1.5rem;
+      /* The pseudo-element starts inside the 1px border. Reach 34px
+         without moving the adjacent scale. */
+      & [data-kumo-component="Button"].h-6\.5 {
+        position: relative;
+        &::after {
+          content: "";
+          position: absolute;
+          inset: calc(-0.3125rem - 1px) 0;
+        }
+      }
+    }
+  }
+
   /* Input, InputArea, Textarea, TagInput, InputGroup and both editable pickers. */
   .kumo-input-placeholder,
   [data-kumo-component="Select"][data-kumo-part="trigger"],
@@ -208,9 +235,20 @@
     letter-spacing: 0.035em;
     font-size: var(--osc-label);
   }
+  /* Both labeled and unlabeled Selects use a single-column field grid.
+     Let the value truncate before the wrapper pushes its neighbors away. */
+  .grid.gap-2:has(> [data-kumo-component="Select"][data-kumo-part="trigger"]) {
+    min-inline-size: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
   [data-kumo-component="Select"][data-kumo-part="trigger"] {
     box-shadow: var(--osc-bevel);
     justify-content: space-between;
+    &.h-6\.5 {
+      padding-inline: 0.3125rem;
+      gap: 0.125rem;
+      letter-spacing: normal;
+    }
     &[aria-expanded="true"] {
       box-shadow: var(--osc-well);
     }

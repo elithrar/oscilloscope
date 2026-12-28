@@ -34,8 +34,10 @@
     & .sticky.right-0::before {
       left: 0;
     }
-    & thead[data-compact] th {
-      padding-block: 0.3125rem;
+    /* Kumo puts the density marker on the header. Match only its own rows. */
+    & > thead[data-compact] > tr > th,
+    & > thead[data-compact] ~ tbody > tr > :is(th, td) {
+      padding-block: var(--osc-compact-padding, 0.3125rem);
     }
     & tbody tr {
       --kumo-table-row-bg: var(--osc-panel);
