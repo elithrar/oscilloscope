@@ -423,6 +423,9 @@ table.channels {
     width: 100%;
     min-width: 7rem;
   }
+  & .reading label {
+    display: none;
+  }
   & tr[data-off] td {
     color: var(--osc-muted);
   }
@@ -674,15 +677,6 @@ table.channels {
     align-content: center;
   }
 }
-/* Keep the endpoints and midpoint when four-digit frequencies would touch. */
-@container instrument (width < 12rem) {
-  .x-axis span {
-    visibility: hidden;
-  }
-  .x-axis span:nth-child(5n + 1) {
-    visibility: visible;
-  }
-}
 @media (max-width: 375px) {
   .case {
     padding-inline: 6px;
@@ -745,6 +739,100 @@ table.channels {
       width: 100%;
       justify-content: space-between;
     }
+  }
+}
+/* When the three columns no longer fit, keep each reading beside its own label. */
+@container instrument (width < 18rem) {
+  table.channels {
+    & thead {
+      display: none;
+    }
+    & tbody tr {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+    & td:first-child,
+    & td:last-child {
+      order: -1;
+    }
+    & .reading {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr));
+      align-items: center;
+      gap: 3px 6px;
+    }
+    & .reading label {
+      display: block;
+      text-align: left;
+      white-space: normal;
+      text-transform: uppercase;
+    }
+  }
+}
+@container instrument (width < 12rem) {
+  .mast {
+    column-gap: 6px;
+  }
+  .mast h1 {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+  .mast .utilities {
+    grid-area: 2 / 2;
+    flex-direction: column;
+  }
+  .mast > :has(> .kumo-tabs-list) {
+    grid-area: 2 / 1;
+    min-block-size: 100%;
+  }
+  .mast .kumo-tabs-list {
+    flex-wrap: wrap;
+    & [role="tab"] {
+      flex-basis: 100%;
+      padding-inline: 0;
+      letter-spacing: normal;
+    }
+    & [role="tab"] + [role="tab"] {
+      box-shadow: inset 0 1px var(--osc-edge);
+    }
+  }
+  /* Keep the endpoints and midpoint when four-digit frequencies would touch. */
+  .x-axis span {
+    visibility: hidden;
+  }
+  .x-axis span:nth-child(5n + 1) {
+    visibility: visible;
+  }
+  .plot-footer .legend {
+    grid-template-columns: repeat(2, max-content);
+    min-height: calc(3lh + 4px);
+  }
+  .bench .display-keys button {
+    flex: 1;
+  }
+  .bench .timebase-picker,
+  .bench > button {
+    flex-basis: 100%;
+  }
+}
+@container instrument (width < 10rem) {
+  .scope-header {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  .scope .kumo-tabs-list [role="tab"] {
+    padding-inline: 3px;
+  }
+  .plot-footer .legend {
+    column-gap: 4px;
+  }
+  .legend > span {
+    gap: 2px;
+  }
+  .legend .trace-key {
+    width: 16px;
   }
 }
 @media (forced-colors: active) {
