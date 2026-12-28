@@ -15,5 +15,5 @@
     "checkJs": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["demo", "charts.js", "test/**/*.ts", "*.config.ts"]
+  "include": ["demo", "src", "charts.js", "test/**/*.ts", "*.config.ts"]
 }

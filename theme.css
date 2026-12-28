@@ -9,5 +9,6 @@
 @import "./theme/controls.css";
 @import "./theme/navigation.css";
 @import "./theme/overlays.css";
+@import "./theme/dialog.css";
 @import "./theme/data.css";
 @import "./theme/accessibility.css";

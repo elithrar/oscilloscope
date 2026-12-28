@@ -25,6 +25,11 @@ try {
 
   // CSS fallback resolution must not find unpackaged files in the checkout.
   process.chdir(app);
+  execFileSync(process.execPath, [
+    "--input-type=module",
+    "-e",
+    'import { Dialog } from "oscilloscope/dialog"; import assert from "node:assert/strict"; assert.equal(typeof Dialog, "function");',
+  ]);
   const entry = join(app, "entry.js");
   for (const imports of [
     ["oscilloscope/styles.css"],

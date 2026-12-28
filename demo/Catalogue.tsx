@@ -15,7 +15,7 @@ import {
   Calendar,
   DateWindow,
 } from "./Inputs";
-import { Actions, Details, Modal, Setup, Hint, Notices, Remove } from "./Overlays";
+import { Actions, Details, Modal, Setup, InspectCapture, Hint, Notices, Remove } from "./Overlays";
 import { Flags, Messages, Levels, Pending, Blank, Type, Logos } from "./Feedback";
 import { Trail, TabStyles, Pages, Contents, ViewChoice } from "./Navigation";
 import { Results, Card, Layout, Diagram, Copy, Source, Highlighted, Disclosure } from "./Data";
@@ -130,6 +130,7 @@ const pages: Page[] = [
       ["Popover", Details],
       ["Dialog", Modal],
       ["LayerDialog", Setup],
+      ["OscilloscopeDialog", InspectCapture, true],
       ["Tooltip", Hint],
       ["DeleteResource", Remove],
       ["Toasty Toast", Notices, true],

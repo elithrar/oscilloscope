@@ -1,4 +1,5 @@
 import { contained, expect, sample, stubClipboard, test, visit } from "./helpers";
+import { AxeBuilder } from "@axe-core/playwright";
 
 test("nested menus support keyboard navigation and pointer selection in both modes", async ({
   page,
@@ -58,6 +59,61 @@ test("overlays fit the viewport and closing the dialog restores focus", async ({
   await save.click();
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(save).toHaveText("Saved trace");
+});
+
+test("the inspection dialog focuses its title, keeps menus inside and restores the opener", async ({
+  page,
+  isMobile,
+}) => {
+  await visit(page, "overlays/OscilloscopeDialog");
+  const opener = sample(page, "OscilloscopeDialog").getByRole("button", { name: "Inspect capture" });
+  if (isMobile) await opener.tap();
+  else await opener.press("Enter");
+  const dialog = page.getByRole("dialog");
+  const title = dialog.getByRole("heading");
+  const close = dialog.getByRole("button", { name: "Close", exact: true });
+  await expect(dialog).toHaveAccessibleName("Capture results");
+  await expect(title).toBeFocused();
+  await expect(title).toHaveCSS("outline-style", "none");
+  const width = await dialog.evaluate((el) => el.getBoundingClientRect().width);
+  if (isMobile) expect(width).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
+  else expect(width).toBe(960);
+  const audit = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(audit.violations.map((v) => v.id)).toEqual([]);
+  await expect(page.getByText("Close (Esc)", { exact: true })).toHaveCount(0);
+
+  // The focused action disappears when changing views.
+  const units = dialog.getByRole("button", { name: "Units…" });
+  if (isMobile) await units.tap();
+  else await units.press("Enter");
+  await expect(dialog).toHaveAccessibleName("Display units");
+  await expect(title).toBeFocused();
+  const picker = dialog.getByRole("combobox");
+  await picker.press("Enter");
+  await expect(dialog.getByRole("option", { selected: true })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(picker).toBeFocused();
+  await picker.press("Enter");
+  await dialog.getByRole("option", { name: "Millivolts" }).click();
+  await dialog.getByRole("button", { name: "Back to results" }).press("Enter");
+  await expect(dialog.getByRole("cell", { name: "3200" })).toBeVisible();
+  await expect(title).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  if (!isMobile) await expect(opener).toBeFocused();
+
+  await opener.press("Enter");
+  await close.focus();
+  await expect(close).toHaveCSS("outline-style", "solid");
+  await expect(dialog.getByText("Close (Esc)", { exact: true })).toBeVisible();
+  await close.press("Enter");
+  await expect(opener).toBeFocused();
+  await opener.click();
+  await expect(dialog).toBeVisible();
+  await page.mouse.click(2, 2);
+  await expect(dialog).toBeHidden();
 });
 
 test("deletion confirmation, restore and toast use working buttons", async ({ page }) => {
