@@ -7,11 +7,14 @@ import {
   DropdownMenu,
   LayerDialog,
   Popover,
+  Select,
   Switch,
   Tooltip,
   useKumoToastManager,
 } from "@cloudflare/kumo";
 import { CaretDownIcon, CheckIcon, InfoIcon, TrashIcon } from "@phosphor-icons/react";
+import { Dialog as OscilloscopeDialog } from "oscilloscope/dialog";
+import { Results } from "./Data";
 
 export function Actions() {
   const [measurement, setMeasurement] = useState("RMS");
@@ -85,6 +88,53 @@ export function Modal() {
         </div>
       </Dialog>
     </Dialog.Root>
+  );
+}
+
+export function InspectCapture() {
+  const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [unit, setUnit] = useState("V");
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Inspect capture</Button>
+      <OscilloscopeDialog
+        open={open}
+        onClose={() => {
+          setOpen(false);
+          setEditing(false);
+        }}
+        width={editing ? 384 : 960}
+        title={editing ? "Display units" : "Capture results"}
+        titleActions={
+          !editing && (
+            <Button size="sm" onClick={() => setEditing(true)}>
+              Units…
+            </Button>
+          )
+        }
+      >
+        <div hidden={editing}>
+          <Results millivolts={unit === "mV"} />
+        </div>
+        {editing && (
+          <div className="stack">
+            <Select
+              className="fluid"
+              label="Voltage"
+              items={{ V: "Volts", mV: "Millivolts" }}
+              value={unit}
+              onValueChange={(value) => {
+                if (value) setUnit(value);
+              }}
+            />
+            <Button className="fluid" onClick={() => setEditing(false)}>
+              Back to results
+            </Button>
+          </div>
+        )}
+      </OscilloscopeDialog>
+    </>
   );
 }
 

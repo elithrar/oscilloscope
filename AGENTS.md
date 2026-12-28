@@ -28,6 +28,8 @@ Add `echarts` for ECharts components.
 - Follow imports in `demo/Catalogue.tsx` to the component examples. Keep page layout in `demo/`.
 - Follow `theme.css` to the tokens and component rules in `theme/`. Scope selectors to
   the theme and prefer `data-kumo-component` and `data-kumo-part` where available.
+- Use `Dialog` from `oscilloscope/dialog` for scrollable inspectors with Kumo menus.
+  Edit `src/dialog.tsx` and run `npm run build:dialog` to regenerate the shipped module and types.
 - See `docs/charts.md` for `oscilloscope/charts`. Edit `charts.js` and regenerate its
   declarations with `npm run types:charts` when the public types change.
 

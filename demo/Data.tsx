@@ -17,8 +17,11 @@ import {
 import { LoadBoundary } from "./LoadBoundary";
 import { reference, rms } from "./signals";
 
-export function Results() {
+export function Results({ millivolts = false }: { millivolts?: boolean } = {}) {
   const [selected, setSelected] = useState([0, 1]);
+  const unit = millivolts ? "mV" : "V";
+  const volts = (value: number, digits: number) =>
+    millivolts ? (value * 1000).toFixed(0) : value.toFixed(digits);
   return (
     <div className="scroller">
       <Table aria-label="Capture results">
@@ -35,8 +38,12 @@ export function Results() {
             <Table.Head>
               <span className="unit">Hz</span>
             </Table.Head>
-            <Table.Head>Peak V</Table.Head>
-            <Table.Head>RMS V</Table.Head>
+            <Table.Head>
+              Peak <span className="unit">{unit}</span>
+            </Table.Head>
+            <Table.Head>
+              RMS <span className="unit">{unit}</span>
+            </Table.Head>
           </Table.Row>
         </Table.Header>
         <Table.Body>
@@ -52,8 +59,8 @@ export function Results() {
               <Table.Cell sticky="left">CH {c.id + 1}</Table.Cell>
               <Table.Cell>{c.wave}</Table.Cell>
               <Table.Cell>{c.frequency}</Table.Cell>
-              <Table.Cell>{c.amplitude.toFixed(2)}</Table.Cell>
-              <Table.Cell>{rms(c).toFixed(3)}</Table.Cell>
+              <Table.Cell>{volts(c.amplitude, 2)}</Table.Cell>
+              <Table.Cell>{volts(rms(c), 3)}</Table.Cell>
             </Table.Row>
           ))}
         </Table.Body>

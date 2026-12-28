@@ -8,5 +8,11 @@
     ],
     "react/exhaustive-deps": "warn"
   },
-  "ignorePatterns": ["dist/**", "node_modules/**", "test-results/**", "playwright-report/**"]
+  "ignorePatterns": [
+    "dialog.js",
+    "dist/**",
+    "node_modules/**",
+    "test-results/**",
+    "playwright-report/**"
+  ]
 }
