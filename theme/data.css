@@ -242,19 +242,18 @@
     }
   }
 
-  /* ECharts writes tooltip styling inline, while the globe and time-series
-     views use Kumo DOM elements. Both sit against the blue display. */
+  /* ECharts writes tooltip colors inline. Kumo renders its own DOM tooltips. */
   .osc-chart-tooltip,
   .osc-display [role="tooltip"],
   .bg-kumo-base.shadow-md[data-mode] {
-    --text-color-kumo-default: #fff;
-    --text-color-kumo-subtle: #dce6ff;
-    --color-kumo-base: #102ca0;
-    --color-kumo-line: #f3f6ff;
-    color: white;
+    --text-color-kumo-default: var(--osc-screen-ink, #fff);
+    --text-color-kumo-subtle: var(--osc-screen-ink, #dce6ff);
+    --color-kumo-base: var(--osc-display-bg, #102ca0);
+    --color-kumo-line: var(--osc-screen-ink, #f3f6ff);
+    color: var(--text-color-kumo-default);
     background-color: var(--color-kumo-base);
     box-shadow:
-      0 0 0 1px #f3f6ff,
+      0 0 0 1px var(--color-kumo-line),
       2px 2px #051a6f70;
   }
   .osc-chart-tooltip {
@@ -269,25 +268,26 @@
   .osc-display {
     position: relative;
     isolation: isolate;
-    --osc-screen: #143dcd;
+    --osc-screen: var(--osc-display-bg, #143dcd);
     background-color: var(--osc-screen);
     background-image:
       radial-gradient(ellipse at 35% 40%, #2550eb44, transparent 76%),
       repeating-linear-gradient(0deg, #fafaff05 0 1px, transparent 1px 3px);
-    color: #fcfcf5;
-    border: 1px solid #0e1d52;
+    color: var(--osc-screen-ink, #fcfcf5);
+    border: 1px solid
+      color-mix(in srgb, var(--osc-screen-ink, #0e1d52) 24%, var(--osc-display-bg, #0e1d52));
     box-shadow:
       inset 1px 1px 2px #0319686b,
       0 1px #ffffff99;
-    --osc-focus: white;
-    --text-color-kumo-subtle: #dae5ff;
+    --osc-focus: var(--osc-screen-ink, white);
+    --text-color-kumo-subtle: var(--osc-screen-ink, #dae5ff);
     & [data-globe-outline],
     & .stroke-kumo-line {
-      stroke: #e3ecff;
+      stroke: var(--osc-screen-ink, #e3ecff);
     }
     & ::selection {
-      background-color: white;
-      color: #143dcd;
+      background-color: var(--osc-screen-ink, white);
+      color: var(--osc-screen);
     }
   }
 }

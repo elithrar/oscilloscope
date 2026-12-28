@@ -125,17 +125,17 @@
     }
   }
 
-  /* Grouped keys sit directly on the blue display. Keep the panel palette
+  /* Grouped keys sit directly on the display. Keep the panel palette
      and the usual touch sizes everywhere else. */
   .osc-display [data-kumo-component="ButtonGroup"] {
-    --osc-ink: #f6f8ff;
-    --osc-panel: #1036b3;
-    --osc-edge: #c2d1ff;
+    --osc-ink: var(--osc-screen-ink, #f6f8ff);
+    --osc-panel: var(--osc-display-bg, #1036b3);
+    --osc-edge: var(--osc-screen-ink, #c2d1ff);
     --osc-paper: transparent;
-    --osc-lit: #ffffff24;
-    --osc-link: white;
-    --osc-focus: #ffdf72;
-    --text-color-kumo-default: white;
+    --osc-lit: color-mix(in srgb, var(--osc-screen-ink, white) 14%, transparent);
+    --osc-link: var(--osc-screen-ink, white);
+    --osc-focus: var(--osc-screen-ink, #ffdf72);
+    --text-color-kumo-default: var(--osc-screen-ink, white);
     --osc-key-sm: var(--osc-key-xs);
     @media (pointer: coarse) {
       --osc-key-sm: 1.5rem;

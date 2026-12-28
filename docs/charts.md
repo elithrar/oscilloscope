@@ -8,15 +8,16 @@ import { BarChart } from "echarts/charts";
 import { GridComponent, TooltipComponent } from "echarts/components";
 import * as core from "echarts/core";
 import { CanvasRenderer } from "echarts/renderers";
-import { axis, chart, withOscilloscope } from "oscilloscope/charts";
+import { createChartTheme, withOscilloscope, type ChartColors } from "oscilloscope/charts";
 import "oscilloscope/styles.css";
 
 core.use([BarChart, GridComponent, TooltipComponent, CanvasRenderer]);
 const engine = withOscilloscope(core);
 
-export function Peaks() {
+export function Peaks(colors: ChartColors) {
+  const { display, chart, axis } = createChartTheme(colors);
   return (
-    <div className="osc-display">
+    <div {...display}>
       <Chart
         echarts={engine}
         height={240}
@@ -32,8 +33,19 @@ export function Peaks() {
 }
 ```
 
-Use `traces` to match series colors to a legend. Spread `timeseries`, `sankey`, `bubbles`, `regions` or `globe` onto the corresponding Kumo component inside `.osc-display`. Pass explicit overrides after the preset.
+Each chart can have its own [display colors](https://oscilloscope.questionable.services/#components/charts/Chart). The default is blue.
 
-The blue display keeps the same palette in both page modes. Leave the chart’s `isDarkMode` setting fixed when switching the page theme. If a chart needs to switch palettes, use `key={mode}` with `isDarkMode={mode === "dark"}` on that chart. This remounts it, resetting local interactions and avoiding [Kumo 2.22.0’s stale resize observer](https://github.com/cloudflare/kumo/pull/1065).
+```tsx
+<Peaks backgroundColor="#000000" foregroundColor="#64ff91" gridColor="#21603b" />
+<Peaks backgroundColor="#c41821" foregroundColor="#ffffff" gridColor="#ee7276" />
+```
+
+`backgroundColor` sets the display, canvas and tooltip. Pair it with a contrasting `foregroundColor` for labels and traces. Override the grid with `gridColor` or give each series a color with `traceColors={["lime", "gold"]}`. Use concrete colors that canvas can draw. Change these props without remounting the chart.
+
+Use `chart.color` for a matching legend. The standalone `chart`, `axis` and `traces` exports use the default display. For shared engine defaults, pass the same colors as the second argument to `withOscilloscope(core, colors)`. Explicit Kumo and series options take precedence.
+
+Spread `timeseries`, `sankey`, `bubbles`, `regions` or `globe` onto the corresponding Kumo component inside `.osc-display`. Pass explicit overrides after the preset.
+
+Keep `isDarkMode` fixed when switching the page theme. If the chart must change Kumo’s `isDarkMode` itself, use `key={mode}` with `isDarkMode={mode === "dark"}` on that chart. This remounts it, resetting local interactions and avoiding [Kumo 2.22.0’s stale resize observer](https://github.com/cloudflare/kumo/pull/1065).
 
 See the [charts](../demo/Charts.tsx), [maps](../demo/Maps.tsx) and [ECharts registration](../demo/engine.ts) in the sampler.

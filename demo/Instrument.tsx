@@ -8,6 +8,7 @@ import { Table } from "@cloudflare/kumo/components/table";
 import { Tabs } from "@cloudflare/kumo/components/tabs";
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import { traces } from "oscilloscope/charts";
+import { blue, palettes } from "./palettes";
 import {
   harmonics,
   nearestPeak,
@@ -23,7 +24,7 @@ const xs = Array.from({ length: 11 }, (_, i) => i);
 const ys = Array.from({ length: 9 }, (_, i) => i);
 const hzPerDivision = [10, 20, 50, 100, 200];
 const msPerDivision = [0.2, 0.5, 1, 2, 5];
-const color = (c: Channel) => traces[c.id];
+const color = (c: Channel) => `var(--osc-screen-ink, ${traces[c.id]})`;
 
 function TraceKey({ channel }: { channel: Channel }) {
   return (
@@ -99,6 +100,7 @@ const PlotLines = memo(function PlotLines({
             <path
               key={c.id + "-" + hz}
               className="spikes"
+              data-channel={c.id}
               stroke={color(c)}
               d={"M" + (1000 * hz) / span + " 800v-" + (peak * 800) / scale}
             />
@@ -109,6 +111,7 @@ const PlotLines = memo(function PlotLines({
 });
 
 function Plot({
+  palette,
   channels,
   spectrum,
   setSpectrum,
@@ -118,6 +121,7 @@ function Plot({
   spectrum: boolean;
   setSpectrum: (value: boolean) => void;
   division: number;
+  palette: typeof blue;
 }) {
   const [cursor, setCursor] = useState<number | null>(null);
   const span = division * 10;
@@ -150,7 +154,11 @@ function Plot({
     setCursor(Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)));
   }
   return (
-    <div className="osc-display scope">
+    <div
+      className="osc-display scope"
+      style={palette.style}
+      data-monochrome={palette !== blue || undefined}
+    >
       <div className="scope-header">
         <span>
           Voltage <span className="unit">/ V</span>
@@ -293,6 +301,7 @@ function Reading({
 
 export function Instrument() {
   const [channels, setChannels] = useState(reference);
+  const [palette, setPalette] = useState(blue);
   const [spectrum, setSpectrum] = useState(false);
   const [timebase, setTimebase] = useState(1);
   const [frequencyStep, setFrequencyStep] = useState(200);
@@ -305,7 +314,13 @@ export function Instrument() {
     setChannels((rows) => rows.map((c) => (c.id === id ? { ...c, ...changes } : c)));
   return (
     <>
-      <Plot channels={active} spectrum={spectrum} setSpectrum={setSpectrum} division={division} />
+      <Plot
+        palette={palette}
+        channels={active}
+        spectrum={spectrum}
+        setSpectrum={setSpectrum}
+        division={division}
+      />
       <div className="bench">
         <h2>Channels</h2>
         <div className="timebase-keys">
@@ -323,6 +338,27 @@ export function Instrument() {
           </ButtonGroup>
         </div>
         <div className="rule" />
+        <ButtonGroup aria-label="Display colors" className="display-keys">
+          {palettes.map((choice) => (
+            <Button
+              key={choice.name}
+              size="sm"
+              aria-pressed={palette === choice}
+              aria-label={choice.name}
+              title={choice.name}
+              onClick={() => setPalette(choice)}
+            >
+              <svg viewBox="0 0 30 16" width="30" height="16" aria-hidden="true" style={choice.style}>
+                <path
+                  d="M2 8C5 8 5 3 8.5 3S11.5 8 15 8 18 13 21.5 13 25 8 28 8"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                />
+              </svg>
+            </Button>
+          ))}
+        </ButtonGroup>
         <div className="visibility-keys">
           <ButtonGroup aria-label="Visible channels">
             {[true, false].map((enabled) => (
@@ -354,6 +390,7 @@ export function Instrument() {
           icon={<ArrowCounterClockwiseIcon size={14} />}
           onClick={() => {
             setChannels(reference);
+            setPalette(blue);
             setTimebase(1);
             setFrequencyStep(200);
             setSpectrum(false);
@@ -400,7 +437,11 @@ export function Instrument() {
                       aria-label={"Show " + label}
                       onCheckedChange={(v) => patch(id, { enabled: v })}
                     />
-                    <span className="swatch">
+                    <span
+                      className="swatch"
+                      style={palette.style}
+                      data-monochrome={palette !== blue || undefined}
+                    >
                       <TraceKey channel={c} />
                     </span>
                     {label}

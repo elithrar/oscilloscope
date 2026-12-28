@@ -163,13 +163,51 @@ h2 {
   padding: 10px 17px 11px;
   font-size: var(--osc-label);
   letter-spacing: 0.045em;
-  --osc-ink: #f5f7ff;
-  --osc-panel: #143bbd;
-  --osc-rule: #b3c9ff;
-  --osc-link: white;
-  --osc-edge: #d6defb;
-  --text-color-kumo-default: white;
-  --text-color-kumo-subtle: #dce5ff;
+  --osc-ink: var(--osc-screen-ink, #f5f7ff);
+  --osc-panel: var(--osc-display-bg, #143bbd);
+  --osc-rule: var(--osc-screen-ink, #b3c9ff);
+  --osc-link: var(--osc-screen-ink, white);
+  --osc-edge: var(--osc-screen-ink, #d6defb);
+  --text-color-kumo-default: var(--osc-screen-ink, white);
+  --text-color-kumo-subtle: var(--osc-screen-ink, #dce5ff);
+}
+.scope[data-monochrome] {
+  box-shadow: none;
+  & .plot {
+    background: none;
+  }
+}
+[data-monochrome] {
+  & .trace-key g {
+    stroke: var(--osc-display-bg);
+    stroke-dasharray: none;
+  }
+  /* Channel shapes in the key match these line patterns across both plots. */
+  & [data-channel="1"] {
+    stroke-dasharray: 7 3;
+  }
+  & [data-channel="2"] {
+    stroke-dasharray: 2 2;
+  }
+  & [data-channel="3"] {
+    stroke-dasharray: 9 3 2 3;
+  }
+  & [data-channel="4"] {
+    stroke-dasharray: 4 2;
+  }
+  & [data-channel="5"] {
+    stroke-dasharray: 9 3 2 3 2 3;
+  }
+}
+.bench .display-keys button {
+  padding-inline: 4px;
+  min-width: 36px;
+  & svg {
+    display: block;
+    color: var(--osc-screen-ink, white);
+    background-color: var(--osc-display-bg, #143dcd);
+    outline: 1px solid #fff5;
+  }
 }
 .scope-header {
   display: grid;
@@ -181,7 +219,7 @@ h2 {
   text-align: right;
 }
 .scope .unit {
-  color: #d6e1ff;
+  color: var(--osc-screen-ink, #d6e1ff);
 }
 .screen {
   display: grid;
@@ -190,7 +228,7 @@ h2 {
   grid-template-rows: minmax(0, 1fr) 1em;
   column-gap: 12px;
   row-gap: 9px;
-  color: #e8efff;
+  color: var(--osc-screen-ink, #e8efff);
   line-height: 1;
   letter-spacing: 0;
 }
@@ -238,7 +276,7 @@ h2 {
   touch-action: pan-y pinch-zoom;
 }
 .plot:has(input:focus-visible) {
-  outline: 2px solid white;
+  outline: 2px solid var(--osc-screen-ink, white);
   outline-offset: 4px;
 }
 .lines {
@@ -253,7 +291,7 @@ h2 {
 .lines .minor,
 .lines .zero,
 .lines .ticks {
-  stroke: #f4f8ff;
+  stroke: var(--osc-screen-ink, #f4f8ff);
   shape-rendering: crispEdges;
 }
 .lines .minor {
@@ -282,7 +320,7 @@ h2 {
   top: 0;
   bottom: 0;
   width: 1px;
-  background: white;
+  background: var(--osc-screen-ink, white);
   pointer-events: none;
 }
 .cursor i {
@@ -290,7 +328,7 @@ h2 {
   width: 7px;
   height: 7px;
   transform: translate(-3px, -3px);
-  box-shadow: 0 0 0 1px #102da5;
+  box-shadow: 0 0 0 1px var(--osc-display-bg, #102da5);
 }
 .point {
   display: grid;
@@ -299,8 +337,8 @@ h2 {
   left: 9px;
   gap: 3px;
   padding: 6px 8px;
-  border: 1px solid #ffffffe0;
-  background: #102ca0f5;
+  border: 1px solid var(--osc-screen-ink, #ffffffe0);
+  background: var(--osc-display-bg, #102ca0f5);
   box-shadow: 2px 2px #051a6f70;
   white-space: nowrap;
   text-transform: none;
@@ -394,9 +432,12 @@ table.channels {
   }
 }
 .swatch {
-  background: #143dcd;
+  background: var(--osc-display-bg, #143dcd);
   padding: 1px 4px;
   border: 1px solid #10236a;
+  &[data-monochrome] {
+    border-color: color-mix(in srgb, currentColor 35%, var(--osc-display-bg));
+  }
 }
 .channel-name {
   white-space: nowrap;
@@ -438,7 +479,7 @@ table.channels {
   }
 }
 /* Switch to the compact controls when the text grows, too. */
-@container instrument (width <= 44rem) {
+@container instrument (width <= 48rem) {
   .screen {
     height: clamp(220px, 35svh, 340px);
     /* The widest spectrum labels are 3.5 on the left and 2000 at the right. */
@@ -638,6 +679,21 @@ table.channels {
     padding-inline: 6px;
   }
 }
+@container instrument (width <= 26rem) {
+  .bench h2 {
+    display: none;
+  }
+  .bench .rule {
+    display: none;
+  }
+  .bench .timebase-picker {
+    flex: 1;
+    min-width: 0;
+  }
+  .bench .timebase {
+    width: 100%;
+  }
+}
 @container instrument (width <= 23rem) {
   .scope {
     padding-inline: 6px;
@@ -671,17 +727,8 @@ table.channels {
       justify-self: center;
     }
   }
-  .bench h2 {
+  .bench .display-keys {
     flex-basis: 100%;
-  }
-  .bench .rule {
-    display: none;
-  }
-  .timebase-picker {
-    flex: 1;
-  }
-  .bench .timebase {
-    width: 100%;
   }
   table.channels thead small {
     display: block;

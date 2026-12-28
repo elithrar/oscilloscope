@@ -85,27 +85,51 @@ test("chart and map labels stay readable inside the display", async ({ page }) =
   });
 });
 
-test("charts still track their container after changing the page theme", async ({ page }) => {
+test("each chart keeps its own colors and fills its display after theme and size changes", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1200, height: 812 });
   await visit(page, "charts");
-  const display = sample(page, "Chart").locator(".osc-display");
-  await expect(display.locator("canvas").first()).toBeVisible();
+  const charts = sample(page, "Chart").locator(".osc-display");
+  await expect(charts).toHaveCount(2);
+  await expect(charts.last().locator("canvas")).toBeVisible();
   for (const [mode, width] of [
     ["Dark mode", 375],
     ["Light mode", 1200],
   ] as const) {
-    const initial = await display.evaluate((el) => el.clientWidth);
+    const initial = await charts.first().evaluate((el) => el.clientWidth);
     await page.getByRole("button", { name: mode }).click();
     await page.setViewportSize({ width, height: 812 });
-    await expect.poll(() => display.evaluate((el) => el.clientWidth)).not.toBe(initial);
+    await expect.poll(() => charts.first().evaluate((el) => el.clientWidth)).not.toBe(initial);
     await expect
       .poll(() =>
-        display.evaluate((el) =>
-          Math.abs(el.clientWidth - (el.querySelector("canvas")?.clientWidth ?? 0)),
+        charts.evaluateAll((els) =>
+          els.map((el) => {
+            const canvas = el.querySelector("canvas");
+            if (!canvas || Math.abs(el.clientWidth - canvas.clientWidth) > 1) return "resizing";
+            // The frame can look correct even if the canvas painted the wrong palette.
+            const ctx = canvas.getContext("2d")!;
+            const pixel = ctx.getImageData(0, 0, 1, 1).data;
+            return [getComputedStyle(el).backgroundColor, ...pixel];
+          }),
         ),
       )
-      .toBeLessThanOrEqual(1);
+      .toEqual([
+        ["rgb(0, 0, 0)", 0, 0, 0, 255],
+        ["rgb(196, 24, 33)", 196, 24, 33, 255],
+      ]);
   }
+  const green = charts.first();
+  await green.locator("canvas").hover();
+  const tooltip = green.locator(".osc-chart-tooltip");
+  await expect(tooltip).toContainText(/CH 1.* V/);
+  await expect(tooltip).toHaveCSS("background-color", "rgb(0, 0, 0)");
+  await expect(tooltip).toHaveCSS("color", "rgb(100, 255, 145)");
+
+  await page.setViewportSize({ width: 768, height: 900 });
+  await page.addStyleTag({ content: "html { font-size: 150% }" });
+  const keys = sample(page, "ChartLegend").locator(".chart-legend");
+  expect(await keys.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
 });
 
 test("globe markers keep their reading after activation without moving the map", async ({

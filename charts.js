@@ -1,35 +1,68 @@
-// Canvas doesn't inherit the document's CSS. Use these options with Kumo's
-// chart components inside .osc-display. No ECharts or React runtime required.
-export const traces = ["#fffdf0", "#ffdf72", "#81f5ed", "#ffae96", "#e4baff", "#aeffaf"];
-const text = { color: "#f3f6ff", fontFamily: '"Fira Mono", monospace', fontSize: 12 };
-const rule = { color: "rgba(239,246,255,0.36)", width: 1 };
+// Canvas text and strokes cannot inherit CSS. Build the Kumo display props and
+// ECharts options together, without depending on a React or ECharts runtime.
+/**
+ * @typedef {object} ChartColors
+ * @property {string} [backgroundColor] Solid display background. Omit for the blue screen.
+ * @property {string} [foregroundColor] Labels and the default trace on a custom display.
+ * @property {string} [gridColor] Axis lines and grid. Defaults to a muted foreground.
+ * @property {readonly string[]} [traceColors] Series colors in drawing order.
+ */
 
-export const axis = {
-  axisLabel: { ...text, textBorderWidth: 2, textBorderColor: "#092487" },
-  nameTextStyle: text,
-  axisTick: { lineStyle: rule },
-  axisLine: { lineStyle: rule },
-  splitLine: { show: true, lineStyle: rule },
-};
-
-export const chart = {
-  color: traces,
-  textStyle: text,
-  backgroundColor: "transparent",
-  animation: false,
-  grid: { left: 48, top: 16, right: 28, bottom: 32 },
-  tooltip: {
-    className: "osc-chart-tooltip",
-    confine: true,
-    backgroundColor: "#102ca0",
-    borderColor: "#f3f6ff",
-    borderWidth: 1,
-    padding: [5, 9],
+/** @param {ChartColors} [colors] */
+export function createChartTheme({ backgroundColor, foregroundColor, gridColor, traceColors } = {}) {
+  const ink = foregroundColor ?? "#f3f6ff";
+  const text = { color: ink, fontFamily: '"Fira Mono", monospace', fontSize: 12 };
+  const rule = {
+    color: gridColor ?? foregroundColor ?? "#eff6ff",
+    opacity: gridColor ? 1 : 0.36,
+    width: 1,
+  };
+  const axis = {
+    axisLabel: { ...text, textBorderWidth: 2, textBorderColor: backgroundColor ?? "#092487" },
+    nameTextStyle: text,
+    axisTick: { lineStyle: rule },
+    axisLine: { lineStyle: rule },
+    splitLine: { show: true, lineStyle: rule },
+  };
+  const chart = {
+    color: traceColors?.length
+      ? [...traceColors]
+      : foregroundColor
+        ? [foregroundColor]
+        : ["#fffdf0", "#ffdf72", "#81f5ed", "#ffae96", "#e4baff", "#aeffaf"],
     textStyle: text,
-    extraCssText: "border-radius:0;box-shadow:2px 2px #051a6f70",
-  },
-};
+    backgroundColor: backgroundColor ?? "transparent",
+    animation: false,
+    grid: { left: 48, top: 16, right: 28, bottom: 32 },
+    tooltip: {
+      className: "osc-chart-tooltip",
+      confine: true,
+      backgroundColor: backgroundColor ?? "#102ca0",
+      borderColor: ink,
+      borderWidth: 1,
+      padding: [5, 9],
+      textStyle: text,
+      extraCssText: "border-radius:0;box-shadow:2px 2px #051a6f70",
+    },
+  };
+  const display = {
+    className: "osc-display",
+    style: {
+      "--osc-display-bg": backgroundColor,
+      "--osc-screen-ink": foregroundColor,
+      backgroundImage: backgroundColor ? "none" : undefined,
+      color: foregroundColor,
+    },
+  };
+  return { display, chart, axis };
+}
 
+const defaults = createChartTheme();
+/** @type {ReturnType<typeof createChartTheme>["axis"]} */
+export const axis = defaults.axis;
+/** @type {ReturnType<typeof createChartTheme>["chart"]} */
+export const chart = defaults.chart;
+export const traces = chart.color;
 export const timeseries = { isDarkMode: true, gradient: false };
 export const sankey = { isDarkMode: true, nodeWidth: 10, nodePadding: 16, linkOpacity: 0.32, right: 76 };
 export const bubbles = {
@@ -57,18 +90,21 @@ export const globe = {
 // Pass the returned module to Kumo's echarts prop. This uses ECharts' public
 // theme argument, leaving unrelated charts and global themes untouched.
 /** @param {typeof import("echarts/core")} echarts
+ *  @param {ChartColors} [colors]
  *  @returns {typeof import("echarts/core")} */
-export function withOscilloscope(echarts) {
+export function withOscilloscope(echarts, colors) {
+  const { chart, axis } = colors ? createChartTheme(colors) : defaults;
   const theme = {
     darkMode: true,
-    backgroundColor: "transparent",
-    textStyle: text,
+    ...(colors && { color: chart.color }),
+    backgroundColor: chart.backgroundColor,
+    textStyle: chart.textStyle,
     valueAxis: axis,
     categoryAxis: axis,
     timeAxis: axis,
     tooltip: chart.tooltip,
     line: { lineStyle: { width: 1.5 }, symbolSize: 5 },
-    sankey: { label: { textBorderWidth: 3, textBorderColor: "#082477" } },
+    sankey: { label: { textBorderWidth: 3, textBorderColor: colors?.backgroundColor ?? "#082477" } },
     animation: false,
   };
   return {

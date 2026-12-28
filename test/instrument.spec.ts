@@ -64,6 +64,41 @@ test("changing channels updates the trace, the readings and the spectrum", async
   await contained(page);
 });
 
+test("display colors preserve readings and distinguish monochrome channels", async ({ page }) => {
+  await visit(page);
+  const scope = page.locator(".scope");
+  const first = scope.locator(".trace").first();
+  const freq = page.getByLabel("CH 1 frequency (Hz)", { exact: true });
+  await freq.fill("250");
+  await freq.blur();
+  const path = await first.getAttribute("d");
+  for (const [name, background, ink] of [
+    ["Green on black", "rgb(0, 0, 0)", "rgb(100, 255, 145)"],
+    ["White on red", "rgb(196, 24, 33)", "rgb(255, 255, 255)"],
+  ] as const) {
+    const key = page.getByRole("button", { name });
+    await key.click();
+    await expect(key).toHaveAttribute("aria-pressed", "true");
+    await expect(scope).toHaveCSS("background-color", background);
+    await expect(first).toHaveCSS("stroke", ink);
+    expect(await first.getAttribute("d")).toBe(path);
+    const patterns = await scope
+      .locator(".trace")
+      .evaluateAll((lines) => lines.map((line) => getComputedStyle(line).strokeDasharray));
+    expect(new Set(patterns).size).toBe(3);
+    await expect(page.locator(".swatch path").nth(1)).toHaveCSS("stroke-dasharray", patterns[1]!);
+    await scope.getByRole("slider").focus();
+    await expect(scope.locator(".point")).toHaveCSS("background-color", background);
+    await expect(freq).toHaveValue("250");
+  }
+  await page.getByRole("tab", { name: "Spectrum" }).click();
+  await expect(scope.locator(".spikes").first()).toHaveCSS("stroke", "rgb(255, 255, 255)");
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(page.getByRole("button", { name: "Blue" })).toHaveAttribute("aria-pressed", "true");
+  await expect(scope).toHaveCSS("background-color", "rgb(20, 61, 205)");
+  await expect(first).toHaveCSS("stroke", "rgb(255, 253, 240)");
+});
+
 test("showing more traces keeps the channel controls in place on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await visit(page);

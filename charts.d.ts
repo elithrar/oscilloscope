@@ -1,50 +1,105 @@
+/**
+ * @typedef {object} ChartColors
+ * @property {string} [backgroundColor] Solid display background. Omit for the blue screen.
+ * @property {string} [foregroundColor] Labels and the default trace on a custom display.
+ * @property {string} [gridColor] Axis lines and grid. Defaults to a muted foreground.
+ * @property {readonly string[]} [traceColors] Series colors in drawing order.
+ */
+/** @param {ChartColors} [colors] */
+export function createChartTheme({
+  backgroundColor,
+  foregroundColor,
+  gridColor,
+  traceColors,
+}?: ChartColors): {
+  display: {
+    className: string;
+    style: {
+      "--osc-display-bg": string | undefined;
+      "--osc-screen-ink": string | undefined;
+      backgroundImage: string | undefined;
+      color: string | undefined;
+    };
+  };
+  chart: {
+    color: string[];
+    textStyle: {
+      color: string;
+      fontFamily: string;
+      fontSize: number;
+    };
+    backgroundColor: string;
+    animation: boolean;
+    grid: {
+      left: number;
+      top: number;
+      right: number;
+      bottom: number;
+    };
+    tooltip: {
+      className: string;
+      confine: boolean;
+      backgroundColor: string;
+      borderColor: string;
+      borderWidth: number;
+      padding: number[];
+      textStyle: {
+        color: string;
+        fontFamily: string;
+        fontSize: number;
+      };
+      extraCssText: string;
+    };
+  };
+  axis: {
+    axisLabel: {
+      textBorderWidth: number;
+      textBorderColor: string;
+      color: string;
+      fontFamily: string;
+      fontSize: number;
+    };
+    nameTextStyle: {
+      color: string;
+      fontFamily: string;
+      fontSize: number;
+    };
+    axisTick: {
+      lineStyle: {
+        color: string;
+        opacity: number;
+        width: number;
+      };
+    };
+    axisLine: {
+      lineStyle: {
+        color: string;
+        opacity: number;
+        width: number;
+      };
+    };
+    splitLine: {
+      show: boolean;
+      lineStyle: {
+        color: string;
+        opacity: number;
+        width: number;
+      };
+    };
+  };
+};
 /** @param {typeof import("echarts/core")} echarts
+ *  @param {ChartColors} [colors]
  *  @returns {typeof import("echarts/core")} */
-export function withOscilloscope(echarts: typeof import("echarts/core")): typeof import("echarts/core");
+export function withOscilloscope(
+  echarts: typeof import("echarts/core"),
+  colors?: ChartColors,
+): typeof import("echarts/core");
+/** @type {ReturnType<typeof createChartTheme>["axis"]} */
+export const axis: ReturnType<typeof createChartTheme>["axis"];
+/** @type {ReturnType<typeof createChartTheme>["chart"]} */
+export const chart: ReturnType<typeof createChartTheme>["chart"];
 export const traces: string[];
-export namespace axis {
-  export namespace axisLabel {
-    let textBorderWidth: number;
-    let textBorderColor: string;
-    let color: string;
-    let fontFamily: string;
-    let fontSize: number;
-  }
-  export { text as nameTextStyle };
-  export namespace axisTick {
-    export { rule as lineStyle };
-  }
-  export namespace axisLine {
-    export { rule as lineStyle };
-  }
-  export namespace splitLine {
-    export let show: boolean;
-    export { rule as lineStyle };
-  }
-}
-export namespace chart {
-  export { traces as color };
-  export { text as textStyle };
-  export let backgroundColor: string;
-  export let animation: boolean;
-  export namespace grid {
-    let left: number;
-    let top: number;
-    let right: number;
-    let bottom: number;
-  }
-  export namespace tooltip {
-    export let className: string;
-    export let confine: boolean;
-    let backgroundColor_1: string;
-    export { backgroundColor_1 as backgroundColor };
-    export let borderColor: string;
-    export let borderWidth: number;
-    export let padding: number[];
-    export { text as textStyle };
-    export let extraCssText: string;
-  }
-}
 export namespace timeseries {
   let isDarkMode: boolean;
   let gradient: boolean;
@@ -55,8 +110,7 @@ export namespace sankey {
   export let nodeWidth: number;
   export let nodePadding: number;
   export let linkOpacity: number;
-  let right_1: number;
-  export { right_1 as right };
+  export let right: number;
 }
 export namespace bubbles {
   export let projection: null;
@@ -83,10 +137,21 @@ export namespace globe {
   export let showGraticule: boolean;
   export let autoRotate: boolean;
 }
-declare namespace text {}
-declare namespace rule {
-  let color_1: string;
-  export { color_1 as color };
-  export let width: number;
-}
-export {};
+export type ChartColors = {
+  /**
+   * Solid display background. Omit for the blue screen.
+   */
+  backgroundColor?: string | undefined;
+  /**
+   * Labels and the default trace on a custom display.
+   */
+  foregroundColor?: string | undefined;
+  /**
+   * Axis lines and grid. Defaults to a muted foreground.
+   */
+  gridColor?: string | undefined;
+  /**
+   * Series colors in drawing order.
+   */
+  traceColors?: readonly string[] | undefined;
+};

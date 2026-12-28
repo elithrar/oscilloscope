@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { chart, traces, withOscilloscope } from "oscilloscope/charts";
+import { chart, createChartTheme, traces, withOscilloscope } from "oscilloscope/charts";
 import { harmonics, nearestPeak, reference, rms, shapes, voltage } from "../demo/signals.ts";
 
 const read = (url) => readFileSync(url, "utf8");
@@ -49,6 +49,26 @@ test("the chart module applies a local ECharts theme and preserves the caller's 
   assert.equal(theme.animation, false);
   assert.ok(reference.every((c) => /^#[0-9a-f]{6}$/i.test(traces[c.id])));
   assert.equal(new Set(traces).size, traces.length);
+});
+
+test("custom series, axes and tooltips stay local to a single chart", () => {
+  const colors = {
+    backgroundColor: "#fafafa",
+    foregroundColor: "#111111",
+    gridColor: "#808080",
+    traceColors: Object.freeze(["navy", "maroon"]),
+  };
+  const light = createChartTheme(colors);
+  assert.equal(light.axis.axisLabel.color, colors.foregroundColor);
+  assert.equal(light.axis.axisLabel.textBorderColor, colors.backgroundColor);
+  assert.equal(light.axis.splitLine.lineStyle.color, colors.gridColor);
+  assert.equal(light.chart.tooltip.backgroundColor, colors.backgroundColor);
+  assert.deepEqual(light.chart.color, colors.traceColors);
+  light.chart.color.reverse();
+  const engine = withOscilloscope({ init: (_, theme) => theme }, colors);
+  assert.deepEqual(engine.init().color, ["navy", "maroon"]);
+  assert.deepEqual(createChartTheme({ foregroundColor: "lime" }).chart.color, ["lime"]);
+  assert.deepEqual(createChartTheme().chart, chart);
 });
 
 for (const wave of shapes) {

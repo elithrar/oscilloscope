@@ -6,7 +6,7 @@ Oscilloscope is a Kumo theme for technical, data-first websites.
 
 - Compact controls, tabular figures and a blue display borrowed from the lab bench.
 - Light and dark modes for every [Kumo](https://kumo-ui.com/) component.
-- Fira Mono ships with the theme. [Chart and map presets](docs/charts.md) are optional.
+- Fira Mono ships with the theme. [Set your own chart colors](docs/charts.md) or try [green on black and white on red](https://oscilloscope.questionable.services/#components/charts/Chart).
 
 <img src="docs/screenshots/radio.png" width="49%" alt="Trigger and coupling controls in light mode" /> <img src="docs/screenshots/slider.png" width="49%" alt="Gain and gate sliders in dark mode" />
 
@@ -51,8 +51,8 @@ Run `npm ci && npm run dev` from a clone to try it locally.
 ## Dense displays
 
 - `<Table.Header variant="compact">` applies the same vertical padding to header and body cells. Set `--osc-compact-padding` on the table to change it, for example `0px` when the controls set the row height.
-- A Kumo `ButtonGroup` inside `.osc-display` uses light keys on blue. Small keys retain a 34 px touch target around the 24 px face.
+- A Kumo `ButtonGroup` inside `.osc-display` uses the display colors. Small keys retain a 34 px touch target around the 24 px face.
 - A small `Select` uses less space around the value and caret. Constrain the field to the available width to truncate long values. The menu keeps full labels.
 - Fira Mono includes Greek and mathematical symbols such as Δ and ≥ at both weights. The browser loads each subset on demand.
 
-For an SVG plot with fixed trace colors, put `className="osc-plot"` on the SVG inside `.osc-display`. This preserves the blue background in forced colors. Leave the class off icons and plots that already adapt to system colors.
+For an SVG plot with fixed trace colors, put `className="osc-plot"` on the SVG inside `.osc-display`. This preserves the display background in forced colors. Leave the class off icons and plots that already adapt to system colors.

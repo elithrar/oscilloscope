@@ -19,20 +19,22 @@ import { Actions, Details, Modal, Setup, Hint, Notices, Remove } from "./Overlay
 import { Flags, Messages, Levels, Pending, Blank, Type, Logos } from "./Feedback";
 import { Trail, TabStyles, Pages, Contents, ViewChoice } from "./Navigation";
 import { Results, Card, Layout, Diagram, Copy, Source, Highlighted, Disclosure } from "./Data";
+import { createChartTheme, type ChartColors } from "oscilloscope/charts";
+import { phosphor, red } from "./palettes";
 import { LoadBoundary } from "./LoadBoundary";
 
 // Reserve the plot and footer while a deep link waits for the engine.
 function lazyPlot(
-  load: () => Promise<{ default: ComponentType<{ height: number }> }>,
+  load: () => Promise<{ default: ComponentType<{ height: number } & ChartColors> }>,
   height: number,
   footer?: "chart-legend" | "station",
 ) {
   const Plot = lazy(load);
-  return function Display() {
+  return function Display(colors: ChartColors) {
     return (
       <Suspense
         fallback={
-          <div className="osc-display">
+          <div {...createChartTheme(colors).display}>
             <div className="pending" style={{ height }}>
               Loading…
             </div>
@@ -40,7 +42,7 @@ function lazyPlot(
           </div>
         }
       >
-        <Plot height={height} />
+        <Plot height={height} {...colors} />
       </Suspense>
     );
   };
@@ -51,11 +53,31 @@ const History = lazyPlot(
   245,
   "chart-legend",
 );
+const Waveform = lazyPlot(async () => ({ default: (await import("./Charts")).Waveform }), 226);
 const Amplitudes = lazyPlot(async () => ({ default: (await import("./Charts")).Amplitudes }), 226);
 const Distribution = lazyPlot(async () => ({ default: (await import("./Charts")).Distribution }), 222);
 const Locations = lazyPlot(async () => ({ default: (await import("./Maps")).Locations }), 250);
 const Countries = lazyPlot(async () => ({ default: (await import("./Maps")).Countries }), 250);
 const Earth = lazyPlot(async () => ({ default: (await import("./Maps")).Earth }), 300, "station");
+
+function ColorDisplays() {
+  return (
+    <div className="chart-pair">
+      <figure>
+        <figcaption>
+          Green on black <span>CH 1 · V / ms</span>
+        </figcaption>
+        <Waveform {...phosphor} />
+      </figure>
+      <figure>
+        <figcaption>
+          White on red <span>Peak voltage / V</span>
+        </figcaption>
+        <Amplitudes {...red} />
+      </figure>
+    </div>
+  );
+}
 
 type Page = {
   id: string;
@@ -164,8 +186,8 @@ const pages: Page[] = [
     label: "Charts",
     examples: [
       ["TimeseriesChart ChartLegend", History, true],
-      ["Chart", Amplitudes],
-      ["SankeyChart", Distribution],
+      ["Chart", ColorDisplays, true],
+      ["SankeyChart", Distribution, true],
     ],
   },
   {

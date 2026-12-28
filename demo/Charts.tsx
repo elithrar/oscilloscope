@@ -6,7 +6,7 @@ import {
   TimeseriesChart,
   type TimeseriesData,
 } from "@cloudflare/kumo/components/chart";
-import { axis, chart, sankey, timeseries, traces } from "oscilloscope/charts";
+import { createChartTheme, sankey, timeseries, traces, type ChartColors } from "oscilloscope/charts";
 import { engine } from "./engine";
 import { reference, voltage } from "./signals";
 
@@ -16,22 +16,67 @@ const data: TimeseriesData[] = reference.slice(0, 3).map((c) => ({
   data: Array.from({ length: 121 }, (_, i) => [i * 1000, voltage(c, i / 12)]),
 }));
 
-export function Amplitudes({ height }: { height: number }) {
+type PlotProps = { height: number } & ChartColors;
+
+const wave = Array.from({ length: 201 }, (_, i) => {
+  const ms = i / 20;
+  return [ms, voltage(reference[0]!, ms)];
+});
+
+export function Waveform({ height, ...colors }: PlotProps) {
+  const { display, chart, axis } = createChartTheme(colors);
   return (
-    <div className="osc-display">
+    <div {...display}>
       <Chart
         echarts={engine}
         height={height}
         options={{
           ...chart,
+          grid: { ...chart.grid, left: 32, right: 20 },
+          aria: {
+            enabled: true,
+            label: { description: "Channel 1. 200 Hz sine wave, 3.2 V peak, over ten milliseconds." },
+          },
+          xAxis: {
+            ...axis,
+            type: "value",
+            min: 0,
+            max: 10,
+            interval: 2,
+            axisLine: { ...axis.axisLine, onZero: false },
+          },
+          yAxis: { ...axis, type: "value", min: -4, max: 4, interval: 2 },
+          tooltip: {
+            ...chart.tooltip,
+            trigger: "axis",
+            valueFormatter: (v) => Number(v).toFixed(2) + " V",
+          },
+          series: [{ type: "line", name: "CH 1", data: wave, showSymbol: false }],
+        }}
+      />
+    </div>
+  );
+}
+
+export function Amplitudes({ height, ...colors }: PlotProps) {
+  const { display, chart, axis } = createChartTheme(colors);
+  return (
+    <div {...display}>
+      <Chart
+        echarts={engine}
+        height={height}
+        options={{
+          ...chart,
+          grid: { ...chart.grid, left: 36, right: 12 },
           aria: { enabled: true, label: { description: "Peak voltage of the six channels." } },
-          xAxis: { ...axis, type: "category", data: reference.map((c) => "CH " + (c.id + 1)) },
-          yAxis: { ...axis, type: "value" },
+          xAxis: { ...axis, type: "category", data: reference.map((c) => "CH" + (c.id + 1)) },
+          yAxis: { ...axis, type: "value", min: 0, max: 4, interval: 1 },
+          tooltip: { ...chart.tooltip, valueFormatter: (v) => v + " V" },
           series: [
             {
               type: "bar",
               name: "Peak voltage",
-              data: reference.map((c) => ({ value: c.amplitude, itemStyle: { color: traces[c.id] } })),
+              data: reference.map((c) => c.amplitude),
               barMaxWidth: 36,
             },
           ],
@@ -40,6 +85,7 @@ export function Amplitudes({ height }: { height: number }) {
     </div>
   );
 }
+
 export function History({ height }: { height: number }) {
   const [visible, setVisible] = useState(data.map(() => true));
   const active = data.filter((_, i) => visible[i]);
