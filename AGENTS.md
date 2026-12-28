@@ -1,5 +1,40 @@
-# Using Oscilloscope
+# Oscilloscope
 
-- Use the app's package manager and the [GitHub install example](README.md#install). Check [package.json](package.json) for peer dependencies and exported paths.
-- Use Kumo components directly. Load the stylesheet once at the app entry point. If the app already loads Kumo's CSS, import only the theme after it.
-- Apply the theme to `<html>` so menus and dialogs outside the app root inherit it. Check an open menu in each color mode.
+## Use in a React app
+
+Use the app's package manager. Choose one command and commit the lockfile to pin the result.
+
+```sh
+# Latest stable release
+npm install @cloudflare/kumo @phosphor-icons/react 'github:elithrar/oscilloscope#semver:*'
+
+# Tip of main
+npm install @cloudflare/kumo @phosphor-icons/react github:elithrar/oscilloscope#main
+```
+
+Match Kumo to `peerDependencies` in the selected revision's [package.json](package.json).
+Use Kumo's peer ranges for `react`, `react-dom` and `@phosphor-icons/react`.
+Add `echarts` for ECharts components.
+
+- Import components from `@cloudflare/kumo` as in the [React example](README.md#install).
+- Load `oscilloscope/styles.css` once at the app entry point. If Kumo's CSS is already
+  loaded, import only `oscilloscope/theme.css` after it.
+- Set `<html data-theme="oscilloscope">` so menus and dialogs rendered through portals
+  inherit the theme. Add `data-mode="dark"` to that element for dark mode.
+
+## Work in this repository
+
+- Run `npm ci` then `npm run dev`. Use `npm run` to list available scripts.
+- Follow imports in `demo/Catalogue.tsx` to the component examples. Keep page layout in `demo/`.
+- Follow `theme.css` to the tokens and component rules in `theme/`. Scope selectors to
+  the theme and prefer `data-kumo-component` and `data-kumo-part` where available.
+- See `docs/charts.md` for `oscilloscope/charts`. Edit `charts.js` and regenerate its
+  declarations with `npm run types:charts` when the public types change.
+
+## Verify changes
+
+- Cover fixes with a regression test in `test/`. Use `npm test` for logic, `npm run test:quick`
+  for browser checks and `npm run verify` for the full suite. Install missing browsers with
+  `npx playwright install`.
+- Inspect the affected example in both modes on desktop and a narrow touch screen.
+  Check keyboard focus, tap targets and open menus for clipping and layout shifts.
