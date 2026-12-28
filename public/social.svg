@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
-  <title>Oscilloscope</title>
+  <title>Oscilloscope — A Kumo theme / component library</title>
   <defs>
     <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
       <path d="M0 .5H40M.5 0V40" fill="none" stroke="#fff" stroke-opacity=".83"/>
@@ -16,6 +16,11 @@
   </defs>
   <path d="M0 0H1280V640H0Z" fill="#002bc4"/>
   <path d="M0 0H1280V640H0Z" fill="url(#grid)"/>
+  <rect x="280" y="20" width="720" height="100" fill="#002bc4"/>
+  <g fill="#f7f6ef" text-anchor="middle" font-family="'Fira Mono', monospace" font-weight="500">
+    <text x="640" y="68" font-size="55" letter-spacing="1.5">OSCILLOSCOPE</text>
+    <text x="640" y="110" font-size="33">A KUMO THEME / COMPONENT LIBRARY</text>
+  </g>
   <g fill="none" stroke="#f7f6ef" stroke-width="24" stroke-linecap="round">
     <use href="#period" x="-640"/>
     <use href="#period"/>
