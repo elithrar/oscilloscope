@@ -405,6 +405,23 @@
   .mobile-group [role="combobox"] {
     width: 100%;
   }
+  @container instrument (width < 15rem) {
+    .rail {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      padding: 6px;
+    }
+    .rail .mobile-group [role="combobox"] {
+      block-size: auto;
+      min-block-size: var(--osc-key-sm);
+      padding-block: 3px;
+    }
+    .mobile-group .truncate {
+      white-space: normal;
+      text-align: left;
+    }
+  }
   .rail kbd {
     display: none;
   }

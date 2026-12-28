@@ -257,45 +257,62 @@ function Plot({
   );
 }
 
+const readings = [
+  { key: "frequency", name: "Frequency", unit: "Hz", min: 10, max: 2000, step: 1 },
+  { key: "amplitude", name: "Amplitude", unit: "V", min: 0, max: 4, step: 0.1 },
+  { key: "phase", name: "Phase", unit: "°", min: -360, max: 360, step: 1 },
+] as const;
+type ReadingSpec = (typeof readings)[number];
+
+function readingTitle({ name, unit }: ReadingSpec) {
+  return (
+    <>
+      {name} <small>{unit}</small>
+    </>
+  );
+}
+
 function Reading({
-  label,
+  channel,
+  reading,
   value,
-  min,
-  max,
-  step,
   update,
 }: {
-  label: string;
+  channel: string;
+  reading: ReadingSpec;
   value: number;
-  min: number;
-  max: number;
-  step: number;
   update: (v: number) => void;
 }) {
+  const { key, unit, min, max, step } = reading;
+  const id = useId();
   const [draft, setDraft] = useState<{ text: string; valid: boolean; original: number } | null>(null);
   return (
-    <Input
-      size="sm"
-      aria-label={label}
-      type="number"
-      inputMode={step < 1 ? "decimal" : "numeric"}
-      min={min}
-      max={max}
-      step={step}
-      value={draft?.text ?? value}
-      aria-invalid={!!draft && !draft.valid}
-      onChange={(event) => {
-        const el = event.currentTarget;
-        const valid = el.validity.valid && Number.isFinite(el.valueAsNumber);
-        setDraft({ text: el.value, valid, original: draft?.original ?? value });
-        if (valid) update(el.valueAsNumber);
-      }}
-      onKeyDown={(e) => {
-        if (e.key === "Escape" && draft) update(draft.original);
-        if (e.key === "Enter" || e.key === "Escape") e.currentTarget.blur();
-      }}
-      onBlur={() => setDraft(null)}
-    />
+    <Table.Cell className="reading">
+      <label htmlFor={id}>{readingTitle(reading)}</label>
+      <Input
+        id={id}
+        size="sm"
+        aria-label={channel + " " + key + " (" + (unit === "°" ? "degrees" : unit) + ")"}
+        type="number"
+        inputMode={step < 1 ? "decimal" : "numeric"}
+        min={min}
+        max={max}
+        step={step}
+        value={draft?.text ?? value}
+        aria-invalid={!!draft && !draft.valid}
+        onChange={(event) => {
+          const el = event.currentTarget;
+          const valid = el.validity.valid && Number.isFinite(el.valueAsNumber);
+          setDraft({ text: el.value, valid, original: draft?.original ?? value });
+          if (valid) update(el.valueAsNumber);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Escape" && draft) update(draft.original);
+          if (e.key === "Enter" || e.key === "Escape") e.currentTarget.blur();
+        }}
+        onBlur={() => setDraft(null)}
+      />
+    </Table.Cell>
   );
 }
 
@@ -404,15 +421,9 @@ export function Instrument() {
           <Table.Row>
             <Table.Head>Trace</Table.Head>
             <Table.Head>Waveform</Table.Head>
-            <Table.Head>
-              Frequency <small>Hz</small>
-            </Table.Head>
-            <Table.Head>
-              Amplitude <small>V</small>
-            </Table.Head>
-            <Table.Head>
-              Phase <small>°</small>
-            </Table.Head>
+            {readings.map((reading) => (
+              <Table.Head key={reading.key}>{readingTitle(reading)}</Table.Head>
+            ))}
             <Table.Head>
               Period <small>ms</small>
             </Table.Head>
@@ -459,36 +470,15 @@ export function Instrument() {
                     }}
                   />
                 </Table.Cell>
-                <Table.Cell data-unit="Hz">
+                {readings.map((reading) => (
                   <Reading
-                    label={label + " frequency (Hz)"}
-                    value={c.frequency}
-                    min={10}
-                    max={2000}
-                    step={1}
-                    update={(v) => patch(id, { frequency: v })}
+                    key={reading.key}
+                    channel={label}
+                    reading={reading}
+                    value={c[reading.key]}
+                    update={(v) => patch(id, { [reading.key]: v })}
                   />
-                </Table.Cell>
-                <Table.Cell data-unit="V">
-                  <Reading
-                    label={label + " amplitude (V)"}
-                    value={c.amplitude}
-                    min={0}
-                    max={4}
-                    step={0.1}
-                    update={(v) => patch(id, { amplitude: v })}
-                  />
-                </Table.Cell>
-                <Table.Cell data-unit="°">
-                  <Reading
-                    label={label + " phase (degrees)"}
-                    value={c.phase}
-                    min={-360}
-                    max={360}
-                    step={1}
-                    update={(v) => patch(id, { phase: v })}
-                  />
-                </Table.Cell>
+                ))}
                 <Table.Cell>{(1000 / c.frequency).toFixed(2)}</Table.Cell>
                 <Table.Cell>{(2 * c.amplitude).toFixed(2)}</Table.Cell>
                 <Table.Cell>

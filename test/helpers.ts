@@ -47,7 +47,9 @@ export async function stubClipboard(page: Page) {
 export async function contained(page: Page) {
   const overflow = await page.evaluate(() => {
     const els = document.querySelectorAll<HTMLElement>(
-      "html,.case,.scope-header,.bench,.sheet,article[data-examples],.mast,[role='dialog'],[role='menu']",
+      "html,.case,.mast,.mast h1,.mast [role='tablist'],.scope-header,.legend,.bench,.timebase .truncate," +
+        ".channels th,.channels td,.channels .truncate,.channels input[type='number']," +
+        ".sheet,article[data-examples],[role='dialog'],[role='menu']",
     );
     return [...els]
       .filter((el) => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1)

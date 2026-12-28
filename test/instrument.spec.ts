@@ -127,12 +127,43 @@ test("showing more traces keeps the channel controls in place on a phone", async
   await expect(plot).not.toHaveAttribute("data-overflowing");
   await page.addStyleTag({ content: "html { font-size: 175% }" });
   await expect(page.locator(".x-axis")).toHaveText(/^0\s*1000\s*2000$/, { useInnerText: true });
+  await contained(page);
 
   // The fixed-size trace keys can be taller than the text at smaller font sizes.
   await page.addStyleTag({ content: "html { font-size: 90% }" });
   const sixChannels = await top();
   await page.getByRole("button", { name: "Reset" }).click();
   expect(await top()).toBeCloseTo(sixChannels);
+});
+
+test("navigation and channel readings fit enlarged text and page zoom", async ({ page }) => {
+  await visit(page);
+  await page.getByLabel("CH 1 frequency (Hz)", { exact: true }).fill("2000");
+  await page.getByLabel("CH 1 phase (degrees)", { exact: true }).fill("-360");
+  // Safari page zoom reduces the layout viewport. Text-only zoom leaves it intact.
+  for (const [width, scale] of [
+    [320, 200],
+    [390, 200],
+    [195, 100],
+    [156, 100],
+    [130, 100],
+  ] as const) {
+    await test.step(`${width}px at ${scale}% text`, async () => {
+      await page.setViewportSize({ width, height: 812 });
+      await page.evaluate((size) => (document.documentElement.style.fontSize = size + "%"), scale);
+      await contained(page);
+    });
+  }
+  await page.locator(".channels label").first().click();
+  await expect(page.getByLabel("CH 1 frequency (Hz)", { exact: true })).toBeFocused();
+  await page.getByRole("tab", { name: "Components" }).click();
+  const picker = page.getByRole("combobox", { name: "Component group" });
+  await picker.click();
+  await page.getByRole("option", { name: "Layout & data" }).click();
+  await expect(picker).toHaveText("Layout & data");
+  expect(
+    await picker.locator(".truncate").evaluate((el) => el.scrollWidth - el.clientWidth),
+  ).toBeLessThanOrEqual(1);
 });
 
 test("the plot has a keyboard and pointer readout", async ({ page, hasTouch }) => {
