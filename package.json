@@ -4,6 +4,7 @@
   "private": true,
   "description": "Oscilloscope is a Kumo theme for technical, data-first websites.",
   "homepage": "https://oscilloscope.questionable.services/",
+  "license": "BSD-3-Clause",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/elithrar/oscilloscope.git"

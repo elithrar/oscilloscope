@@ -56,3 +56,7 @@ Run `npm ci && npm run dev` from a clone to try it locally.
 - Fira Mono includes Greek and mathematical symbols such as Δ and ≥ at both weights. The browser loads each subset on demand.
 
 For an SVG plot with fixed trace colors, put `className="osc-plot"` on the SVG inside `.osc-display`. This preserves the display background in forced colors. Leave the class off icons and plots that already adapt to system colors.
+
+## License
+
+[BSD-3-Clause](LICENSE)
