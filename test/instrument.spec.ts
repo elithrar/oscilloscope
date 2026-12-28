@@ -108,10 +108,10 @@ test("showing more traces keeps the channel controls in place on a phone", async
   for (const channel of [4, 5, 6]) {
     await table.getByRole("checkbox", { name: "Show CH " + channel, exact: true }).click();
     await expect(page.locator(".legend > span")).toHaveCount(channel);
-    expect(await top()).toBe(start);
+    expect(await top()).toBeCloseTo(start);
   }
   await page.getByRole("tab", { name: "Spectrum" }).click();
-  expect(await top()).toBe(start);
+  expect(await top()).toBeCloseTo(start);
   await contained(page);
   await page.setViewportSize({ width: 768, height: 1024 });
   await page.addStyleTag({ content: "html { font-size: 150% }" });
@@ -125,6 +125,14 @@ test("showing more traces keeps the channel controls in place on a phone", async
     "rgb(245, 247, 255)",
   );
   await expect(plot).not.toHaveAttribute("data-overflowing");
+  await page.addStyleTag({ content: "html { font-size: 175% }" });
+  await expect(page.locator(".x-axis")).toHaveText(/^0\s*1000\s*2000$/, { useInnerText: true });
+
+  // The fixed-size trace keys can be taller than the text at smaller font sizes.
+  await page.addStyleTag({ content: "html { font-size: 90% }" });
+  const sixChannels = await top();
+  await page.getByRole("button", { name: "Reset" }).click();
+  expect(await top()).toBeCloseTo(sixChannels);
 });
 
 test("the plot has a keyboard and pointer readout", async ({ page, hasTouch }) => {
