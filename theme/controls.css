@@ -1,10 +1,10 @@
 /* Kumo exposes component/part markers on keys and choices. Inputs and sliders
    expose a shared class or a native control instead. Keep those selectors local. */
 :where([data-theme="oscilloscope"]) {
-  :is(
+  :where(
     [data-kumo-component="Button"],
     [data-kumo-component="LinkButton"],
-    :where(button.group.shadow-xs):is([data-kumo-component="Dialog"], [data-kumo-component="Popover"]),
+    button.group.shadow-xs:is([data-kumo-component="Dialog"], [data-kumo-component="Popover"]),
     [data-kumo-component="Select"][data-kumo-part="trigger"],
     .kumo-input-placeholder,
     [data-kumo-component="Toolbar"],

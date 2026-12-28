@@ -1,16 +1,29 @@
 "use client";
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-import { useId, useLayoutEffect, useRef } from "react";
+import { useCallback, useId, useLayoutEffect, useRef } from "react";
 import { Button, KumoPortalProvider } from "@cloudflare/kumo";
 import { XIcon } from "@phosphor-icons/react";
+function isOutside(dialog, x, y) {
+  const { left, right, top, bottom } = dialog.getBoundingClientRect();
+  return x < left || x > right || y < top || y > bottom;
+}
 /** A controlled modal for inspecting data with a fixed title and a scrolling body. */
-export function Dialog({ open, ...props }) {
-  return open ? _jsx(OpenDialog, { ...props }) : null;
+export function Dialog({ open, finalFocus, ...props }) {
+  const finalFocusRef = useRef(finalFocus);
+  useLayoutEffect(() => {
+    finalFocusRef.current = finalFocus;
+  });
+  const restoreFocus = useCallback(() => finalFocusRef.current?.(), []);
+  return open ? _jsx(OpenDialog, { ...props, restoreFocus: restoreFocus }) : null;
 }
 function OpenDialog({
   title,
   titleActions,
   children,
+  footer,
+  dismissDisabled = false,
+  initialFocus,
+  restoreFocus,
   width,
   bodyRef,
   closeLabel = "Close",
@@ -20,6 +33,8 @@ function OpenDialog({
 }) {
   const modal = useRef(null);
   const heading = useRef(null);
+  const backdropPress = useRef(false);
+  const initialFocusRef = useRef(initialFocus);
   const titleId = useId();
   useLayoutEffect(() => {
     const dialog = modal.current;
@@ -28,8 +43,20 @@ function OpenDialog({
     // so the browser never focuses a header button or opens its tooltip.
     heading.current.autofocus = true;
     dialog.showModal();
-    return () => dialog.close();
-  }, []);
+    const target = initialFocusRef.current?.current;
+    if (target && dialog.contains(target)) {
+      target.focus({ preventScroll: true });
+    }
+    return () => {
+      dialog.close();
+      // Run after commit so Strict Mode remounts stay connected and callers see updated DOM.
+      queueMicrotask(() => {
+        if (dialog.isConnected) return;
+        const next = restoreFocus();
+        if (next?.isConnected) next.focus();
+      });
+    };
+  }, [restoreFocus]);
   useLayoutEffect(() => {
     // Replacing a view can remove the focused control. Leave live controls,
     // nested dialogs and Kumo popups alone.
@@ -49,23 +76,29 @@ function OpenDialog({
       "aria-labelledby": titleId,
       className: className ? "osc-dialog " + className : "osc-dialog",
       style: { width },
-      closedby: "any",
+      closedby: dismissDisabled ? "none" : "any",
       onCancel: (event) => {
         if (event.target !== event.currentTarget) return;
         event.preventDefault();
-        onClose();
+        if (!dismissDisabled) onClose();
       },
       onClose: (event) => {
         // A form with method="dialog" can also close the modal. Ignore stale
         // close events from a Strict Mode remount.
         if (event.target === event.currentTarget && !event.currentTarget.open) onClose();
       },
+      onPointerDown: (event) => {
+        const dialog = event.currentTarget;
+        backdropPress.current =
+          event.target === dialog && isOutside(dialog, event.clientX, event.clientY);
+      },
       onClick: (event) => {
         const dialog = event.currentTarget;
-        if (event.target !== dialog || "closedBy" in dialog) return;
-        const { left, right, top, bottom } = dialog.getBoundingClientRect();
-        const { clientX: x, clientY: y } = event;
-        if (x < left || x > right || y < top || y > bottom) onClose();
+        const pressedBackdrop = backdropPress.current;
+        backdropPress.current = false;
+        if (dismissDisabled || !pressedBackdrop || event.target !== dialog || "closedBy" in dialog)
+          return;
+        if (isOutside(dialog, event.clientX, event.clientY)) onClose();
       },
       children: _jsxs(KumoPortalProvider, {
         container: modal,
@@ -77,16 +110,20 @@ function OpenDialog({
               titleActions,
               _jsx(Button, {
                 "aria-label": closeLabel,
-                title: closeLabel + " (Esc)",
+                title: dismissDisabled ? undefined : closeLabel + " (Esc)",
                 type: "button",
                 shape: "square",
                 className: "osc-dialog-close",
+                disabled: dismissDisabled,
                 onClick: () => onClose(),
                 children: _jsx(XIcon, { size: 20, "aria-hidden": true }),
               }),
             ],
           }),
           _jsx("div", { className: "osc-dialog-body", ref: bodyRef, children: children }),
+          footer != null &&
+            footer !== false &&
+            _jsx("div", { className: "osc-dialog-footer", children: footer }),
         ],
       }),
     })

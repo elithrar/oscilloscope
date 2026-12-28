@@ -48,6 +48,13 @@ test("overlays fit the viewport and closing the dialog restores focus", async ({
     const width = await popup.evaluate((e) => e.getBoundingClientRect().width);
     expect(width).toBeLessThanOrEqual(Math.min(576, page.viewportSize()?.width ?? 0));
     if (name === "LayerDialog") {
+      const innerCard = popup
+        .locator(":scope > div")
+        .filter({ has: page.locator("[data-drawer-content]") });
+      await expect(innerCard).toHaveCSS("box-shadow", "none");
+      await expect(innerCard).toHaveCSS("border-top-width", "0px");
+      await expect(innerCard).toHaveCSS("outline-style", "none");
+      await expect(innerCard).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
       await popup.getByRole("switch", { name: "Minor grid" }).click();
       await expect(popup.locator(".graticule")).toHaveCount(0);
     }
@@ -90,6 +97,10 @@ test("the inspection dialog focuses its title, keeps menus inside and restores t
   else await units.press("Enter");
   await expect(dialog).toHaveAccessibleName("Display units");
   await expect(title).toBeFocused();
+  const footer = dialog.locator(".osc-dialog-footer");
+  await expect(footer).toBeVisible();
+  await expect(footer).toHaveCSS("border-top-width", "1px");
+  await expect(dialog.locator(".osc-dialog-body .osc-dialog-footer")).toHaveCount(0);
   const picker = dialog.getByRole("combobox");
   await picker.press("Enter");
   await expect(dialog.getByRole("option", { selected: true })).toBeFocused();
@@ -97,7 +108,7 @@ test("the inspection dialog focuses its title, keeps menus inside and restores t
   await expect(picker).toBeFocused();
   await picker.press("Enter");
   await dialog.getByRole("option", { name: "Millivolts" }).click();
-  await dialog.getByRole("button", { name: "Back to results" }).press("Enter");
+  await footer.getByRole("button", { name: "Back to results" }).press("Enter");
   await expect(dialog.getByRole("cell", { name: "3200" })).toBeVisible();
   await expect(title).toBeFocused();
   await page.keyboard.press("Escape");

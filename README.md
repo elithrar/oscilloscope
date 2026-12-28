@@ -50,7 +50,7 @@ Run `npm ci && npm run dev` from a clone to try it locally.
 
 ## Dense displays
 
-- [Inspect a capture](https://oscilloscope.questionable.services/#components/overlays/OscilloscopeDialog) with `Dialog` from `oscilloscope/dialog`. Set `width` for a wide table. The heading stays visible as the body scrolls, and Kumo menus stay inside the modal.
+- [Inspect a capture](https://oscilloscope.questionable.services/#components/overlays/OscilloscopeDialog) with `Dialog` from `oscilloscope/dialog`. Set `width` for a wide table, `footer` for a fixed bottom bar, `dismissDisabled` while busy, and `initialFocus` or `finalFocus` when focus should land outside the default heading and opener. The heading stays visible as the body scrolls, and Kumo menus stay inside the modal.
 - `<Table.Header variant="compact">` applies the same vertical padding to header and body cells. Set `--osc-compact-padding` on the table to change it, for example `0px` when the controls set the row height.
 - A Kumo `ButtonGroup` inside `.osc-display` uses the display colors. Small keys retain a 34 px touch target around the 24 px face.
 - A small `Select` uses less space around the value and caret. Constrain the field to the available width to truncate long values. The menu keeps full labels.

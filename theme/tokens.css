@@ -140,6 +140,9 @@
     font-family: var(--osc-mono);
     font-variant-numeric: tabular-nums;
   }
+  :where(b, strong) {
+    font-weight: 500;
+  }
   /* Kumo also ships fixed radii (rounded-full, arbitrary values and squircle). */
   :where(
     [data-kumo-component],

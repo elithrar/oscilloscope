@@ -113,25 +113,21 @@ export function InspectCapture() {
             </Button>
           )
         }
+        footer={editing && <Button onClick={() => setEditing(false)}>Back to results</Button>}
       >
         <div hidden={editing}>
           <Results millivolts={unit === "mV"} />
         </div>
         {editing && (
-          <div className="stack">
-            <Select
-              className="fluid"
-              label="Voltage"
-              items={{ V: "Volts", mV: "Millivolts" }}
-              value={unit}
-              onValueChange={(value) => {
-                if (value) setUnit(value);
-              }}
-            />
-            <Button className="fluid" onClick={() => setEditing(false)}>
-              Back to results
-            </Button>
-          </div>
+          <Select
+            className="fluid"
+            label="Voltage"
+            items={{ V: "Volts", mV: "Millivolts" }}
+            value={unit}
+            onValueChange={(value) => {
+              if (value) setUnit(value);
+            }}
+          />
         )}
       </OscilloscopeDialog>
     </>

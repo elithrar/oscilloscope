@@ -66,9 +66,22 @@
     scrollbar-color: var(--osc-rule) var(--osc-panel);
     padding: 18px 20px 20px;
   }
+  .osc-dialog-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    flex: none;
+    gap: 8px;
+    border-top: 1px solid var(--osc-rule);
+    padding: 10px 20px;
+  }
   @media (max-width: 65.625rem) {
     .osc-dialog-body {
       padding: 14px;
+    }
+    .osc-dialog-footer {
+      padding: 10px 14px;
     }
   }
   @media (max-width: 46.25rem) {
@@ -82,9 +95,13 @@
     .osc-dialog-body {
       padding: 12px;
     }
+    .osc-dialog-footer {
+      padding: 8px 12px;
+    }
   }
   @media (max-width: 35rem) {
-    .osc-dialog-body {
+    .osc-dialog-body,
+    .osc-dialog-footer {
       padding: 8px;
     }
   }
