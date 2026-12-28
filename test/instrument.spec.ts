@@ -116,6 +116,10 @@ test("display mode persists, narrow layouts fit, and touch inputs stay legible",
   await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
   await page.reload();
   await expect(page.getByRole("button", { name: "Light mode" })).toBeVisible();
+  for (const selector of ["html", "body", ".case"])
+    await expect(page.locator(selector)).toHaveCSS("background-color", "rgb(0, 0, 0)");
+  await expect(page.locator("body")).toHaveCSS("background-image", "none");
+  await expect(page.locator(".scope")).toHaveCSS("background-color", "rgb(20, 61, 205)");
   for (const width of [1440, 1024, 851, 768, 731, 530, 390, 320]) {
     await page.setViewportSize({ width, height: 812 });
     await contained(page);

@@ -2,11 +2,11 @@
 :where([data-theme="oscilloscope"]) {
   color-scheme: light;
   --osc-mono: "Fira Mono", "SFMono-Regular", Consolas, monospace;
-  --osc-shell: light-dark(#ccccc3, #151714);
-  --osc-panel: light-dark(#e9e8df, #272925);
-  --osc-shade: light-dark(#ddddd3, #1d1f1b);
-  --osc-paper: light-dark(#f5f4ed, #333530);
-  --osc-lit: light-dark(#fdfcf6, #42453d);
+  --osc-shell: light-dark(#ccccc3, #000);
+  --osc-panel: light-dark(#e9e8df, #000);
+  --osc-shade: light-dark(#ddddd3, #0a0b0a);
+  --osc-paper: light-dark(#f5f4ed, #161714);
+  --osc-lit: light-dark(#fdfcf6, #252622);
   --osc-ink: light-dark(#20231f, #f5f4ed);
   --osc-muted: light-dark(#595b52, #c5c6bb);
   --osc-edge: light-dark(#393b35, #a5a79d);

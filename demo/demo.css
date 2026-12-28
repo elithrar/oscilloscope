@@ -5,6 +5,9 @@ body {
   min-height: 100svh;
   background: radial-gradient(#30322b2b 0.65px, transparent 0.8px) 0 0/4px 4px var(--osc-shell);
 }
+[data-mode="dark"] body {
+  background-image: none;
+}
 #root {
   isolation: isolate;
 }
