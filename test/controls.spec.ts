@@ -39,6 +39,20 @@ test("keys, checkbox groups, switches, radio cards and sliders reflect changes",
   });
 });
 
+test.describe("button labels", () => {
+  test.use({ hasTouch: true });
+
+  test("tapping the text activates ordinary and primary keys", async ({ page }) => {
+    await visit(page, "controls");
+    const keys = sample(page, "Button");
+    const hold = keys.getByRole("button", { name: "Hold" });
+    await hold.tap();
+    await expect(hold).toHaveAttribute("aria-pressed", "true");
+    await keys.getByRole("button", { name: "Run", exact: true }).tap();
+    await expect(keys.getByRole("button", { name: "Stop", exact: true })).toBeVisible();
+  });
+});
+
 test("input validation, tag editing and chip removal", async ({ page }) => {
   await visit(page, "inputs");
   await test.step("Error state, grouped borders and tags", async () => {

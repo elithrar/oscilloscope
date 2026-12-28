@@ -82,6 +82,11 @@
     &:not(.ring):hover:not(:disabled, [data-disabled], [aria-pressed="true"]) {
       background-color: var(--color-kumo-fill-hover);
     }
+    /* Firefox can drop a tap on text inside display: contents. Let the
+       button receive it. Keep custom elements inside the label interactive. */
+    & span.contents:not(:has(> *)) {
+      pointer-events: none;
+    }
     /* The emphasis tokens are set inline for primary and destructive variants.
        Kumo's gradient span would otherwise paint over our bevel. */
     &[style*="--kumo-button-emphasis-bg"] {
