@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
+  <title>Oscilloscope</title>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 .5H40M.5 0V40" fill="none" stroke="#fff" stroke-opacity=".83"/>
+    </pattern>
+    <!-- One 640 px period, amplitude 180 px, with tangents every eighth cycle. -->
+    <path id="period" d="M0 320 C26.667 272.876 53.333 226.042 80 192.721
+      S133.333 140 160 140
+      S213.333 159.399 240 192.721
+      S293.333 272.876 320 320
+      S373.333 413.958 400 447.279
+      S453.333 500 480 500
+      S533.333 480.601 560 447.279
+      S613.333 367.124 640 320"/>
+  </defs>
+  <path d="M0 0H1280V640H0Z" fill="#002bc4"/>
+  <path d="M0 0H1280V640H0Z" fill="url(#grid)"/>
+  <g fill="none" stroke="#f7f6ef" stroke-width="24" stroke-linecap="round">
+    <use href="#period" x="-640"/>
+    <use href="#period"/>
+    <use href="#period" x="640"/>
+    <use href="#period" x="1280"/>
+  </g>
+</svg>

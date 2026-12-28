@@ -1,0 +1,12 @@
+{
+  "plugins": ["typescript", "react", "react-hooks", "jsx-a11y"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    "no-unused-vars": [
+      "error",
+      { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_", "ignoreRestSiblings": true }
+    ],
+    "react/exhaustive-deps": "warn"
+  },
+  "ignorePatterns": ["dist/**", "node_modules/**", "test-results/**", "playwright-report/**"]
+}

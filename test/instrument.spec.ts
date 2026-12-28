@@ -1,0 +1,97 @@
+import { contained, expect, test, visit } from "./helpers";
+
+test("changing channels updates the trace, the readings and the spectrum", async ({
+  page,
+  isMobile,
+}) => {
+  await visit(page);
+  const table = page.getByRole("table", { name: "Signal channels" });
+  const channel = table.locator("tbody tr").first();
+  const traces = page.locator("path.trace");
+  await expect(traces).toHaveCount(3);
+  await expect(channel.locator("td").last()).toHaveText("2.263");
+  const amplitude = page.getByRole("spinbutton", { name: "CH 1 amplitude (V)" });
+  await amplitude.fill("4");
+  await expect(channel.locator("td").last()).toHaveText("2.828");
+  await amplitude.press("Escape");
+  await expect(amplitude).toHaveValue("3.2");
+  await amplitude.fill("4.1");
+  await expect(amplitude).toHaveAttribute("aria-invalid", "true");
+  await expect(channel.locator("td").last()).toHaveText("2.263");
+  await amplitude.press("Enter");
+  await expect(amplitude).toHaveValue("3.2");
+
+  const waveform = page.getByRole("combobox", { name: "CH 1 waveform" });
+  await waveform.click();
+  const option = page.getByRole("option", { name: "Square" });
+  await expect(option).toBeVisible();
+  const widths = await option.evaluate((e) => [e.clientWidth, e.parentElement?.clientWidth]);
+  expect(widths[0]).toEqual(widths[1]);
+  await option.click();
+  await expect(channel.locator("td").last()).toHaveText("3.200");
+  await page.getByRole("checkbox", { name: "Show CH 1", exact: true }).click();
+  await expect(traces).toHaveCount(2);
+  await page.getByRole("tab", { name: "Spectrum" }).click();
+  // A vertical SVG line has a zero-width bounding box in Blink and WebKit.
+  const firstPeak = page.locator(".spikes").first();
+  await expect(firstPeak).toHaveCSS("stroke-width", "2px");
+  await expect(firstPeak).toHaveAttribute("d", /^M50 800v-/);
+  expect(
+    await firstPeak.evaluate((path) => path instanceof SVGPathElement && path.getTotalLength()),
+  ).toBeCloseTo(389.07, 1);
+  await expect(page.locator(".x-axis span").last()).toHaveText("2000");
+  if (isMobile) {
+    await page.getByRole("combobox", { name: "Frequency scale" }).click();
+    await page.getByRole("option", { name: "50 Hz/div", exact: true }).click();
+  } else {
+    await page.getByRole("button", { name: "50 Hz", exact: true }).click();
+    await page.getByRole("button", { name: "None", exact: true }).click();
+    await expect(page.getByText("All channels off")).toBeVisible();
+    await page.getByRole("button", { name: "All", exact: true }).click();
+    await expect(firstPeak).toHaveAttribute("d", /^M400 800v-/);
+  }
+  await expect(page.locator(".x-axis span").last()).toHaveText("500");
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(traces).toHaveCount(3);
+  await expect(waveform).toHaveText("Sine");
+  await expect(page.locator(".x-axis span").last()).toHaveText("10");
+  await contained(page);
+});
+
+test("the plot has a keyboard and pointer readout", async ({ page, hasTouch }) => {
+  await visit(page);
+  const cursor = page.getByRole("slider", { name: "Plot cursor" });
+  await cursor.focus();
+  await cursor.press("Home");
+  await expect(cursor).toHaveAttribute("aria-valuetext", /^0\.00 ms CH 1 0\.00 V/);
+  await cursor.press("ArrowRight");
+  await expect(page.locator(".point")).toContainText("0.01 ms");
+  await cursor.blur();
+  await expect(page.locator(".point")).toHaveCount(0);
+  const plot = page.locator(".plot");
+  if (hasTouch) await plot.tap({ position: { x: 40, y: 32 } });
+  else await plot.hover({ position: { x: 40, y: 32 } });
+  await expect(page.locator(".point")).toBeVisible();
+  await expect(page.locator(".cursor i")).toHaveCount(3);
+});
+
+test("display mode persists, narrow layouts fit, and touch inputs stay legible", async ({
+  page,
+  hasTouch,
+}) => {
+  await visit(page);
+  const input = page.getByRole("spinbutton", { name: "CH 1 frequency (Hz)" });
+  await expect(input).toHaveCSS("font-size", hasTouch ? "16px" : "12px");
+  await expect(input).toHaveCSS("font-family", /Fira Mono/);
+  await expect(input).toHaveCSS("border-radius", "0px");
+  await page.getByRole("button", { name: "Dark mode" }).click();
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Light mode" })).toBeVisible();
+  for (const width of [1440, 1024, 851, 768, 731, 530, 390, 320]) {
+    await page.setViewportSize({ width, height: 812 });
+    await contained(page);
+  }
+  await page.getByRole("button", { name: "Light mode" }).click();
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
+});

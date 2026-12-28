@@ -1,0 +1,59 @@
+import { expect, group, sample, test, visit } from "./helpers";
+
+test("chart and map labels stay readable inside the display", async ({ page }) => {
+  await visit(page, "charts");
+  const series = sample(page, "TimeseriesChart").locator("canvas");
+  await series.hover();
+  const readout = page.locator(".bg-kumo-base.shadow-md[data-mode]");
+  await expect(readout).toContainText(/\d+ s/);
+  await expect(readout).toHaveCSS("background-color", "rgb(16, 44, 160)");
+  const legend = sample(page, "ChartLegend");
+  await legend.getByRole("button", { name: /CH 1/ }).press("Enter");
+  await expect(legend.getByRole("button", { name: /CH 1/ })).toContainText("Off");
+  await legend.getByRole("button", { name: /Show all/ }).click();
+  await expect(legend.getByRole("button", { name: /CH 1/ })).toContainText("3.2 V");
+  const all = legend.getByRole("button", { name: /Hide all|Show all/ });
+  const position = await all.boundingBox();
+  await all.click();
+  await expect(legend.getByRole("status")).toHaveText("All channels off");
+  expect(await all.boundingBox()).toEqual(position);
+  await all.click();
+  await expect(series).toBeVisible();
+  await group(page, "maps");
+  const regions = sample(page, "ChoroplethMap");
+  const canvas = regions.locator("canvas");
+  await expect(canvas).toBeVisible();
+  await canvas.scrollIntoViewIfNeeded();
+  // A point in Africa, away from any country border or coastline.
+  const rect = await canvas.boundingBox();
+  if (!rect) throw new Error("Missing map area");
+  await canvas.hover({ position: { x: rect.width * 0.57, y: rect.height * 0.49 } });
+  const hint = regions.locator(".osc-chart-tooltip");
+  await expect(hint).toBeVisible();
+  await expect(hint).toHaveCSS("background-color", "rgb(16, 44, 160)");
+  await expect(hint).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(hint).toHaveCSS("border-radius", "0px");
+});
+
+test("button sizes, reduced motion and system colors", async ({ page, browserName, hasTouch }) => {
+  await visit(page, "controls");
+  const sizes = sample(page, "RefreshButton").getByRole("button");
+  const heights = await sizes.evaluateAll((buttons) =>
+    buttons.slice(0, 4).map((b) => b.getBoundingClientRect().height),
+  );
+  expect(heights).toEqual(hasTouch ? [30, 34, 38, 44] : [23, 26, 32, 38]);
+  await group(page, "feedback");
+  const spinner = sample(page, "Loader").locator("svg[role=status] circle").first();
+  await expect(spinner).toHaveCSS("transform", "none");
+  const shimmer = sample(page, "SkeletonLine").locator(".skeleton-line").first();
+  expect(await shimmer.evaluate((el) => getComputedStyle(el, "::after").animationName)).toBe("none");
+  if (browserName === "chromium") {
+    await page.emulateMedia({ forcedColors: "active" });
+    await group(page, "controls");
+    const track = sample(page, "Slider").locator(".bg-kumo-recessed").first();
+    await expect(track).toHaveCSS("outline-style", "solid");
+    await expect(track.locator(".bg-kumo-overlay")).toHaveCSS("forced-color-adjust", "none");
+    const chosen = sample(page, "Radio").locator('label:has(.sr-only[aria-checked="true"])');
+    await expect(chosen).toHaveCSS("outline-width", "2px");
+  }
+});
