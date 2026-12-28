@@ -54,6 +54,12 @@ test("the chart module applies a local ECharts theme and preserves the caller's 
 for (const wave of shapes) {
   test(wave + " voltage is periodic, bounded and agrees with its RMS reading", () => {
     const c = { ...reference[0], wave, phase: -37 };
+    // RMS and the period are invariant under a phase shift.
+    const quarter = wave === "Saw" ? 0.5 : 1;
+    for (const sign of [-1, 1]) {
+      const output = voltage({ ...c, phase: sign * 90 }, 0);
+      assert.ok(Math.abs(output - sign * quarter * c.amplitude) < 1e-9);
+    }
     const period = 1000 / c.frequency;
     const samples = Array.from({ length: 24000 }, (_, i) => voltage(c, (period * i) / 24000));
     assert.ok(samples.every((x) => Math.abs(x) <= c.amplitude));
@@ -63,7 +69,7 @@ for (const wave of shapes) {
   });
 }
 
-test("frequency readout follows only the nearest in-range harmonic", () => {
+test("each waveform includes the expected harmonics up to the frequency limit", () => {
   const base = { ...reference[0], frequency: 100, amplitude: 1 };
   const peaks = (wave) => harmonics({ ...base, wave }, 400);
   assert.deepEqual(peaks("Sine"), [{ hz: 100, peak: 1 }]);
@@ -80,6 +86,9 @@ test("frequency readout follows only the nearest in-range harmonic", () => {
     [100, 200, 300, 400],
   );
   assert.deepEqual(harmonics({ ...base, frequency: 0 }, 400), []);
+});
+
+test("the frequency cursor snaps only to the nearest peak in range", () => {
   const lines = [{ hz: 50 }, { hz: 52 }, { hz: 51 }];
   assert.equal(nearestPeak(lines, 50, 3), 50);
   assert.equal(nearestPeak(lines, 51.3, 3), 51);

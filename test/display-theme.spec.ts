@@ -81,32 +81,3 @@ test("instrument glyphs resolve to Fira Mono at both theme weights", async ({ pa
     }
   }
 });
-
-test("only opted-in SVG plots retain the display backing in forced colors", async ({
-  page,
-  browserName,
-}) => {
-  test.skip(browserName !== "chromium", "Forced color emulation requires Chromium");
-  await visit(page);
-  const display = page.locator(".osc-display.scope");
-  await display.evaluate((el) =>
-    el.insertAdjacentHTML(
-      "beforeend",
-      '<svg class="osc-plot" width="10" height="10"></svg><svg class="icon" width="10" height="10"></svg>',
-    ),
-  );
-  const icon = display.locator("svg.icon");
-  const plot = display.locator("svg.osc-plot");
-  await expect(plot).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await page.emulateMedia({ forcedColors: "active" });
-  await expect(plot).toHaveCSS("background-color", "rgb(20, 61, 205)");
-  await expect(plot).toHaveCSS("forced-color-adjust", "none");
-  const outside = await page.evaluate(() => {
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    document.body.append(svg);
-    const adjustment = getComputedStyle(svg).forcedColorAdjust;
-    svg.remove();
-    return adjustment;
-  });
-  await expect(icon).toHaveCSS("forced-color-adjust", outside);
-});

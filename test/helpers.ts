@@ -31,6 +31,19 @@ export async function group(page: Page, id: string) {
   await page.evaluate(() => document.fonts.ready);
 }
 
+export async function stubClipboard(page: Page) {
+  // Exercise Kumo's real copy action without modifying the OS clipboard.
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (value: string) => {
+          document.body.dataset.copied = value;
+        },
+      },
+    }),
+  );
+}
+
 export async function contained(page: Page) {
   const overflow = await page.evaluate(() => {
     const els = document.querySelectorAll<HTMLElement>(

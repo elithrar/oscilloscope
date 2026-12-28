@@ -3,10 +3,10 @@ import { expect, sample, test, visit } from "./helpers";
 
 // This case deliberately produces a network error in the browser console.
 networkTest("a stale chunk leaves the instrument and other sections usable", async ({ page }) => {
-  for (const [group, chunk] of [
-    ["controls", "Catalogue"],
-    ["charts", "engine"],
-    ["type", "Highlight"],
+  for (const [group, chunk, content] of [
+    ["controls", "Catalogue", '[data-examples~="Button"] button'],
+    ["charts", "engine", '[data-examples~="TimeseriesChart"] canvas'],
+    ["type", "Highlight", "pre.shiki"],
   ] as const) {
     await visit(page);
     const hz = page.getByLabel("CH 1 frequency (Hz)", { exact: true });
@@ -28,7 +28,8 @@ networkTest("a stale chunk leaves the instrument and other sections usable", asy
     // React retains the rejected promise until a new document requests the current bundle.
     await page.goForward();
     await error.getByRole("button", { name: "Reload page" }).click();
-    await expect(page.locator(".sheet")).toBeVisible();
+    await expect(page).toHaveURL(new RegExp("#components/" + group + "$"));
+    await expect(page.locator(".sheet").locator(content).first()).toBeVisible();
     await expect(page.locator(".pending")).toHaveCount(0);
     await expect(error).toHaveCount(0);
     expect((await page.pageErrors()).map((e) => e.message)).toEqual([]);

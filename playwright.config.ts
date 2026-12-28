@@ -1,3 +1,4 @@
+import { availableParallelism } from "node:os";
 import { defineConfig } from "@playwright/test";
 
 const baseURL = "http://127.0.0.1:4285";
@@ -5,7 +6,7 @@ export default defineConfig({
   testDir: "./test",
   testMatch: "**/*.spec.ts",
   forbidOnly: true,
-  workers: 3,
+  workers: Math.min(6, Math.max(1, Math.floor(availableParallelism() / 2))),
   timeout: 60000,
   reporter: "list",
   use: {

@@ -1,9 +1,10 @@
 import { useState } from "react";
 import {
   Autocomplete,
+  Button,
   Combobox,
   DatePicker,
-  DateRangePicker,
+  type DateRange,
   Field,
   InlineCopyText,
   Input,
@@ -197,16 +198,22 @@ export function Calendar() {
   );
 }
 export function DateWindow() {
-  const [start, setStart] = useState<Date | null>(null);
-  const [end, setEnd] = useState<Date | null>(null);
+  // Keep the DateRangePicker link. Its deprecated calendar skips shorter months.
+  const [range, setRange] = useState<DateRange>();
   return (
-    <div className="stack">
-      <DateRangePicker onStartDateChange={setStart} onEndDateChange={setEnd} timezone="UTC" />
-      {(start || end) && (
-        <output>
-          {start?.toLocaleDateString() ?? "…"} – {end?.toLocaleDateString() ?? "…"}
-        </output>
-      )}
+    <div className="date-window stack">
+      <DatePicker mode="range" numberOfMonths={2} fixedWeeks selected={range} onChange={setRange} />
+      <div className="row">
+        <Button size="sm" disabled={!range} onClick={() => setRange(undefined)}>
+          Reset dates
+        </Button>
+        {range && (
+          <output>
+            {range.from?.toLocaleDateString() ?? "…"} – {range.to?.toLocaleDateString() ?? "…"}
+          </output>
+        )}
+      </div>
+      <small>Uses DatePicker in range mode, Kumo’s replacement for DateRangePicker.</small>
     </div>
   );
 }

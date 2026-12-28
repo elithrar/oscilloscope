@@ -52,8 +52,12 @@
     "lint": "oxlint --deny-warnings",
     "typecheck": "tsc --noEmit",
     "test": "node --test test/*.test.mjs",
+    "test:package": "node scripts/check-package.mjs",
     "test:browser": "playwright test",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
+    "test:quick": "playwright test --project=chromium --project=phone",
+    "check:source": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run test:package",
+    "check": "npm run check:source && npm run build",
+    "verify": "npm run check:source && npm run test:browser",
     "types:charts": "tsc --allowJs --declaration --emitDeclarationOnly --moduleResolution bundler --module esnext --target es2023 --skipLibCheck --strict charts.js && oxfmt charts.d.ts",
     "images": "npm run build && node scripts/images.mjs"
   },

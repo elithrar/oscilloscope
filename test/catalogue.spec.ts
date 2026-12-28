@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
+import type { Page } from "@playwright/test";
 import { AxeBuilder } from "@axe-core/playwright";
 import * as Kumo from "@cloudflare/kumo";
-import { contained, expect, group, sample, test, visit } from "./helpers";
+import { contained, expect, group, sample, stubClipboard, test, visit } from "./helpers";
 
 const registry = JSON.parse(
   readFileSync(new URL(import.meta.resolve("@cloudflare/kumo/ai/component-registry.json")), "utf8"),
@@ -37,22 +38,32 @@ const required = new Set([
   "CodeBlock",
 ]);
 
-test("all registered and separately exported Kumo views have live examples", async ({
+async function openCatalogue(page: Page) {
+  await visit(page, "controls");
+  const links = page.locator("nav[aria-label='Component groups'] a");
+  await expect(links.first()).toBeAttached();
+  return links.evaluateAll((items) =>
+    items.map((link) => link.getAttribute("href")?.split("/").at(-1) ?? ""),
+  );
+}
+
+test("the catalogue covers Kumo’s registry and exports, including the range picker replacement", async ({
   page,
   isMobile,
 }) => {
   if (isMobile) await page.setViewportSize({ width: 320, height: 772 });
-  await visit(page, "controls");
-  const links = page.locator("nav[aria-label='Component groups'] a");
-  const groups = await links.evaluateAll((els) =>
-    els.map((a) => a.getAttribute("href")?.split("/").at(-1) ?? ""),
-  );
+  const groups = await openCatalogue(page);
   const seen = new Set<string>();
   for (const id of groups) {
     await group(page, id);
     if (id === "charts" || id === "maps")
       await expect(page.locator(".sheet canvas").first()).toBeVisible();
-    if (id === "type") await expect(page.locator("pre.shiki")).toBeVisible();
+    if (id === "type") {
+      await expect(page.locator("pre.shiki")).toBeVisible();
+      await expect(
+        sample(page, "PoweredByCloudflare").getByRole("link", { name: /Powered by Cloudflare/ }),
+      ).toBeVisible();
+    }
     if (id === "data") await expect(page.locator("[data-node-id]").first()).toBeVisible();
     await contained(page);
     for (const article of await page.locator("article[data-examples]").all()) {
@@ -74,6 +85,16 @@ test("all registered and separately exported Kumo views have live examples", asy
   }
   expect([...required].filter((name) => !seen.has(name))).toEqual([]);
   expect([...seen].filter((name) => !required.has(name))).toEqual([]);
+});
+
+test("copying the visible channel keeps its ID in the button name", async ({ page }) => {
+  await visit(page, "type/InlineCopyText");
+  await stubClipboard(page);
+  const copy = sample(page, "InlineCopyText").getByRole("button", { name: /CH-01-200/ });
+  await expect(copy).toHaveText("CH-01-200");
+  await copy.click();
+  await expect(page.locator("body")).toHaveAttribute("data-copied", "CH-01-200");
+  await expect(copy).toHaveAccessibleName(/CH-01-200 copied/);
 });
 
 test("the theme applies in the command portal and routes to an individual example", async ({
@@ -138,25 +159,12 @@ test("switching groups works with desktop links and the phone selector", async (
 
 test("light and dark text, interactive controls and scroll regions", async ({ page }) => {
   test.setTimeout(180000);
-  await visit(page);
+  const groups = await openCatalogue(page);
   for (const dark of [false, true]) {
-    if (dark) {
-      await page.getByRole("button", { name: "Dark mode" }).click();
-      await page.getByRole("tab", { name: "Instrument" }).click();
-    }
-    for (const id of [
-      "instrument",
-      "controls",
-      "inputs",
-      "pickers",
-      "overlays",
-      "navigation",
-      "feedback",
-      "data",
-      "type",
-      "charts",
-      "maps",
-    ]) {
+    if (dark) await page.getByRole("button", { name: "Dark mode" }).click();
+    await page.getByRole("tab", { name: "Instrument" }).click();
+    await expect(page.locator(".scope")).toBeVisible();
+    for (const id of ["instrument", ...groups]) {
       if (id !== "instrument") await group(page, id);
       if (id === "type") await expect(page.locator("pre.shiki")).toBeVisible();
       const results = await new AxeBuilder({ page })

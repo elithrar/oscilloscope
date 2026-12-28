@@ -120,10 +120,15 @@ export function Diagram() {
   );
 }
 export function Copy() {
+  const channel = "CH-01-200";
   return (
     <div className="stack">
       <ClipboardText text="capture-2026-12-16.csv" />
-      <InlineCopyText value="CH-01-200">CH-01-200</InlineCopyText>
+      <InlineCopyText
+        labels={{ copyAction: channel + ", copy to clipboard", copied: channel + " copied" }}
+      >
+        {channel}
+      </InlineCopyText>
     </div>
   );
 }

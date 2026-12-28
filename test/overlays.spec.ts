@@ -1,6 +1,8 @@
-import { contained, expect, sample, test, visit } from "./helpers";
+import { contained, expect, sample, stubClipboard, test, visit } from "./helpers";
 
-test("nested menus honor keyboard selection in light and dark modes", async ({ page }) => {
+test("nested menus support keyboard navigation and pointer selection in both modes", async ({
+  page,
+}) => {
   await visit(page, "overlays");
   const trigger = sample(page, "DropdownMenu").getByRole("button");
   for (const mode of ["Dark mode", "Light mode"]) {
@@ -33,7 +35,7 @@ test("nested menus honor keyboard selection in light and dark modes", async ({ p
   await expect(trigger).toHaveText("Peak voltage");
 });
 
-test("popover, dialog and drawer keep their dimensions and focus behavior", async ({ page }) => {
+test("overlays fit the viewport and closing the dialog restores focus", async ({ page }) => {
   await visit(page, "overlays");
   for (const name of ["Popover", "Dialog", "LayerDialog"]) {
     const trigger = sample(page, name).getByRole("button").first();
@@ -60,21 +62,25 @@ test("popover, dialog and drawer keep their dimensions and focus behavior", asyn
 
 test("deletion confirmation, restore and toast use working buttons", async ({ page }) => {
   await visit(page, "overlays");
-  const remove = sample(page, "DeleteResource");
-  await remove.getByRole("button").click();
-  const dialog = page.getByRole("dialog");
-  const confirm = dialog.getByRole("button", { name: "Delete preset" });
-  await expect(confirm).toBeDisabled();
-  await dialog.getByRole("textbox").fill("demo");
-  await confirm.click();
-  await remove.getByRole("button", { name: "Restore example" }).click();
-  await expect(remove.getByRole("button")).toHaveText("Delete preset");
-  await sample(page, "Toasty").getByRole("button", { name: "Success" }).click();
-  const toast = page.locator('[data-kumo-part="surface"]');
-  await expect(toast).toContainText("Trace saved");
-  await expect(toast).toHaveCSS("border-radius", "0px");
-  await toast.locator('[data-kumo-part="close"]').click();
-  await expect(toast).toBeHidden();
+  await test.step("Confirm deletion and restore the example", async () => {
+    const remove = sample(page, "DeleteResource");
+    await remove.getByRole("button").click();
+    const dialog = page.getByRole("dialog");
+    const confirm = dialog.getByRole("button", { name: "Delete preset" });
+    await expect(confirm).toBeDisabled();
+    await dialog.getByRole("textbox").fill("demo");
+    await confirm.click();
+    await remove.getByRole("button", { name: "Restore example" }).click();
+    await expect(remove.getByRole("button")).toHaveText("Delete preset");
+  });
+  await test.step("Show and dismiss a toast", async () => {
+    await sample(page, "Toasty").getByRole("button", { name: "Success" }).click();
+    const toast = page.locator('[data-kumo-part="surface"]');
+    await expect(toast).toContainText("Trace saved");
+    await expect(toast).toHaveCSS("border-radius", "0px");
+    await toast.locator('[data-kumo-part="close"]').click();
+    await expect(toast).toBeHidden();
+  });
 });
 
 test("picker lists fill the menu and stay inside the viewport", async ({ page }) => {
@@ -97,7 +103,7 @@ test("picker lists fill the menu and stay inside the viewport", async ({ page })
         delta: (list?.clientWidth ?? 0) - e.clientWidth,
       };
     });
-    expect(bounds.delta).toBeLessThanOrEqual(1);
+    expect(Math.abs(bounds.delta), name).toBeLessThanOrEqual(1);
     expect(Math.min(bounds.left, bounds.right)).toBeGreaterThanOrEqual(0);
     const label = await highlighted.textContent();
     await page.keyboard.press("Enter");
@@ -125,16 +131,7 @@ test("keyboard users can reveal and mask the example value", async ({ page, brow
   await expect(value).toHaveCSS("box-shadow", "none");
   await secret.getByRole("button", { name: "Hide value" }).click();
   await expect(masked).toBeVisible();
-  // Exercise Kumo's real copy action without modifying the OS clipboard.
-  await page.evaluate(() =>
-    Object.defineProperty(navigator, "clipboard", {
-      value: {
-        writeText: async (value: string) => {
-          document.body.dataset.copied = value;
-        },
-      },
-    }),
-  );
+  await stubClipboard(page);
   await copy.focus();
   await copy.press("Enter");
   await expect(page.locator("body")).toHaveAttribute("data-copied", "SAMPLE-042");
