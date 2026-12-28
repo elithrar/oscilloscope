@@ -160,7 +160,7 @@ h2 {
   padding: 1rem;
 }
 .scope {
-  padding: 10px 17px 11px;
+  padding: 8px 12px 6px;
   font-size: var(--osc-label);
   letter-spacing: 0.045em;
   --osc-ink: var(--osc-screen-ink, #f5f7ff);
@@ -223,11 +223,11 @@ h2 {
 }
 .screen {
   display: grid;
-  margin: 12px max(13px, 2ch) 12px 0;
-  grid-template-columns: 2.25em minmax(0, 1fr);
+  /* Leave room for 3.5 on the left and the centered 2000 at the right. */
+  margin: 10px 2ch 8px 0;
+  grid-template-columns: 3ch minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) 1em;
-  column-gap: 12px;
-  row-gap: 9px;
+  gap: 8px;
   color: var(--osc-screen-ink, #e8efff);
   line-height: 1;
   letter-spacing: 0;
@@ -481,14 +481,10 @@ table.channels {
 /* Switch to the compact controls when the text grows, too. */
 @container instrument (width <= 48rem) {
   .screen {
-    height: clamp(220px, 35svh, 340px);
-    /* The widest spectrum labels are 3.5 on the left and 2000 at the right. */
-    grid-template-columns: 3ch minmax(0, 1fr);
-    column-gap: 8px;
-    margin-right: 2ch;
+    height: clamp(240px, 37svh, 360px);
   }
   .scope {
-    padding: 9px 10px;
+    padding: 7px 6px 5px;
     font-size: var(--osc-small);
     letter-spacing: 0.01em;
   }
@@ -649,6 +645,9 @@ table.channels {
     gap: 3px;
     white-space: nowrap;
   }
+  .screen {
+    margin-bottom: 4px;
+  }
   .x-axis span:nth-child(even) {
     visibility: hidden;
   }
@@ -669,9 +668,19 @@ table.channels {
     /* Leave room for all six keys without shifting the controls on a tap. */
     display: grid;
     grid-template-columns: repeat(3, max-content);
-    gap: 4px 9px;
-    min-height: calc(2lh + 4px);
+    line-height: max(14px, 1.3em);
+    gap: 2px 9px;
+    min-height: calc(2lh + 2px);
     align-content: center;
+  }
+}
+/* Keep the endpoints and midpoint when four-digit frequencies would touch. */
+@container instrument (width < 12rem) {
+  .x-axis span {
+    visibility: hidden;
+  }
+  .x-axis span:nth-child(5n + 1) {
+    visibility: visible;
   }
 }
 @media (max-width: 375px) {
@@ -695,9 +704,6 @@ table.channels {
   }
 }
 @container instrument (width <= 23rem) {
-  .scope {
-    padding-inline: 6px;
-  }
   .channel-name {
     gap: 4px;
   }
