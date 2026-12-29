@@ -30,6 +30,11 @@ export interface DialogProps {
   className?: string;
 }
 
+function isOutside(dialog: HTMLDialogElement, x: number, y: number) {
+  const { left, right, top, bottom } = dialog.getBoundingClientRect();
+  return x < left || x > right || y < top || y > bottom;
+}
+
 /** A controlled modal for inspecting data with a fixed title and a scrolling body. */
 export function Dialog({ open, ...props }: DialogProps) {
   return open ? <OpenDialog {...props} /> : null;
@@ -48,6 +53,7 @@ function OpenDialog({
 }: Omit<DialogProps, "open">) {
   const modal = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const backdropPress = useRef(false);
   const titleId = useId();
 
   useLayoutEffect(() => {
@@ -91,12 +97,17 @@ function OpenDialog({
         // close events from a Strict Mode remount.
         if (event.target === event.currentTarget && !event.currentTarget.open) onClose();
       }}
+      onPointerDown={(event) => {
+        const dialog = event.currentTarget;
+        backdropPress.current =
+          event.target === dialog && isOutside(dialog, event.clientX, event.clientY);
+      }}
       onClick={(event) => {
         const dialog = event.currentTarget;
-        if (event.target !== dialog || "closedBy" in dialog) return;
-        const { left, right, top, bottom } = dialog.getBoundingClientRect();
-        const { clientX: x, clientY: y } = event;
-        if (x < left || x > right || y < top || y > bottom) onClose();
+        const pressedBackdrop = backdropPress.current;
+        backdropPress.current = false;
+        if (!pressedBackdrop || event.target !== dialog || "closedBy" in dialog) return;
+        if (isOutside(dialog, event.clientX, event.clientY)) onClose();
       }}
     >
       <KumoPortalProvider container={modal}>

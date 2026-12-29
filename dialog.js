@@ -3,6 +3,10 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useId, useLayoutEffect, useRef } from "react";
 import { Button, KumoPortalProvider } from "@cloudflare/kumo";
 import { XIcon } from "@phosphor-icons/react";
+function isOutside(dialog, x, y) {
+  const { left, right, top, bottom } = dialog.getBoundingClientRect();
+  return x < left || x > right || y < top || y > bottom;
+}
 /** A controlled modal for inspecting data with a fixed title and a scrolling body. */
 export function Dialog({ open, ...props }) {
   return open ? _jsx(OpenDialog, { ...props }) : null;
@@ -20,6 +24,7 @@ function OpenDialog({
 }) {
   const modal = useRef(null);
   const heading = useRef(null);
+  const backdropPress = useRef(false);
   const titleId = useId();
   useLayoutEffect(() => {
     const dialog = modal.current;
@@ -60,12 +65,17 @@ function OpenDialog({
         // close events from a Strict Mode remount.
         if (event.target === event.currentTarget && !event.currentTarget.open) onClose();
       },
+      onPointerDown: (event) => {
+        const dialog = event.currentTarget;
+        backdropPress.current =
+          event.target === dialog && isOutside(dialog, event.clientX, event.clientY);
+      },
       onClick: (event) => {
         const dialog = event.currentTarget;
-        if (event.target !== dialog || "closedBy" in dialog) return;
-        const { left, right, top, bottom } = dialog.getBoundingClientRect();
-        const { clientX: x, clientY: y } = event;
-        if (x < left || x > right || y < top || y > bottom) onClose();
+        const pressedBackdrop = backdropPress.current;
+        backdropPress.current = false;
+        if (!pressedBackdrop || event.target !== dialog || "closedBy" in dialog) return;
+        if (isOutside(dialog, event.clientX, event.clientY)) onClose();
       },
       children: _jsxs(KumoPortalProvider, {
         container: modal,

@@ -6,7 +6,7 @@ export default defineConfig({
     compatibilityDate: "2026-12-27",
     domains: ["oscilloscope.questionable.services"],
     workersDev: false,
-    previewUrls: false,
+    previewUrls: true,
     observability: { enabled: true, traces: { enabled: true } },
   },
 });

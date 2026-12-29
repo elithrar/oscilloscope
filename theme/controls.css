@@ -1,10 +1,10 @@
 /* Kumo exposes component/part markers on keys and choices. Inputs and sliders
    expose a shared class or a native control instead. Keep those selectors local. */
 :where([data-theme="oscilloscope"]) {
-  :is(
+  :where(
     [data-kumo-component="Button"],
     [data-kumo-component="LinkButton"],
-    :where(button.group.shadow-xs):is([data-kumo-component="Dialog"], [data-kumo-component="Popover"]),
+    button.group.shadow-xs:is([data-kumo-component="Dialog"], [data-kumo-component="Popover"]),
     [data-kumo-component="Select"][data-kumo-part="trigger"],
     .kumo-input-placeholder,
     [data-kumo-component="Toolbar"],
@@ -14,32 +14,28 @@
     font-size: var(--osc-field-font, var(--osc-label));
     min-inline-size: 0;
     max-inline-size: 100%;
-    &.h-5,
-    &.size-5,
-    &.size-3\.5 {
+    &:where(.h-5, .size-5, .size-3\.5) {
       --key-size: var(--osc-key-xs);
     }
-    &.h-6\.5,
-    &.size-6\.5 {
+    &:where(.h-6\.5, .size-6\.5) {
       --key-size: var(--osc-key-sm);
     }
-    &.h-10,
-    &.size-10 {
+    &:where(.h-10, .size-10) {
       --key-size: var(--osc-key-lg);
     }
-    &:is(.h-5, .h-6\.5, .h-9, .h-10, .size-3\.5, .size-6\.5, .size-9, .size-10) {
+    &:where(.h-5, .h-6\.5, .h-9, .h-10, .size-3\.5, .size-6\.5, .size-9, .size-10) {
       block-size: var(--key-size);
     }
-    &:is(.size-3\.5, .size-6\.5, .size-9, .size-10) {
+    &:where(.size-3\.5, .size-6\.5, .size-9, .size-10) {
       inline-size: var(--key-size);
       padding-inline: 0;
     }
   }
 
-  :is(
+  :where(
     [data-kumo-component="Button"],
     [data-kumo-component="LinkButton"],
-    :where(button.group.shadow-xs):is([data-kumo-component="Dialog"], [data-kumo-component="Popover"])
+    button.group.shadow-xs:is([data-kumo-component="Dialog"], [data-kumo-component="Popover"])
   ) {
     border: 1px solid var(--osc-edge);
     font-size: var(--osc-small);
@@ -53,7 +49,7 @@
     transition:
       background-color 100ms ease,
       color 100ms ease;
-    &.h-10 {
+    &:where(.h-10) {
       font-size: var(--osc-label);
     }
     &:not(.ring) {

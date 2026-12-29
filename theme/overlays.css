@@ -83,6 +83,13 @@
         max-inline-size: calc(100vw - 1.5rem);
       }
     }
+    /* LayerDialog wraps its drawer content in a LayerCard. Keep a single frame. */
+    & > :has(> [data-drawer-content]) {
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      outline: none;
+    }
     &:has([role="listbox"]) {
       inline-size: calc(100vw - 1.5rem);
       & .overflow-y-auto:has(> [role="listbox"]),
