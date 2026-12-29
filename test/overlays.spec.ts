@@ -48,6 +48,13 @@ test("overlays fit the viewport and closing the dialog restores focus", async ({
     const width = await popup.evaluate((e) => e.getBoundingClientRect().width);
     expect(width).toBeLessThanOrEqual(Math.min(576, page.viewportSize()?.width ?? 0));
     if (name === "LayerDialog") {
+      const innerCard = popup
+        .locator(":scope > div")
+        .filter({ has: page.locator("[data-drawer-content]") });
+      await expect(innerCard).toHaveCSS("box-shadow", "none");
+      await expect(innerCard).toHaveCSS("border-top-width", "0px");
+      await expect(innerCard).toHaveCSS("outline-style", "none");
+      await expect(innerCard).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
       await popup.getByRole("switch", { name: "Minor grid" }).click();
       await expect(popup.locator(".graticule")).toHaveCount(0);
     }
@@ -112,6 +119,46 @@ test("the inspection dialog focuses its title, keeps menus inside and restores t
   await expect(opener).toBeFocused();
   await opener.click();
   await expect(dialog).toBeVisible();
+  await page.mouse.click(2, 2);
+  await expect(dialog).toBeHidden();
+});
+
+test("non-closedBy backdrop fallback ignores pointer drags across the dialog edge", async ({ page }) => {
+  await page.addInitScript(() => {
+    delete (HTMLDialogElement.prototype as { closedBy?: unknown }).closedBy;
+  });
+  await visit(page, "overlays/OscilloscopeDialog");
+  await sample(page, "OscilloscopeDialog").getByRole("button", { name: "Inspect capture" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await dialog.evaluate((el) => el.removeAttribute("closedby"));
+
+  const rect = await dialog.boundingBox();
+  if (!rect) throw new Error("Missing dialog bounds");
+
+  // Drag starting inside the body and releasing on the backdrop must not close.
+  await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(2, 2);
+  await page.mouse.up();
+  await expect(dialog).toBeVisible();
+  await page.evaluate(() => window.getSelection()?.removeAllRanges());
+
+  // Drag starting on the 5px dialog frame and releasing on the backdrop must not close.
+  await page.mouse.move(rect.x + 2, rect.y + 2);
+  await page.mouse.down();
+  await page.mouse.move(2, 2);
+  await page.mouse.up();
+  await expect(dialog).toBeVisible();
+
+  // Drag starting on the backdrop and releasing inside the dialog must not close.
+  await page.mouse.move(2, 2);
+  await page.mouse.down();
+  await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
+  await page.mouse.up();
+  await expect(dialog).toBeVisible();
+
+  // A true backdrop click closes the dialog via the JS fallback.
   await page.mouse.click(2, 2);
   await expect(dialog).toBeHidden();
 });
