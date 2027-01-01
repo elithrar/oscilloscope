@@ -30,6 +30,8 @@ Add `echarts` for ECharts components.
   the theme and prefer `data-kumo-component` and `data-kumo-part` where available.
 - Use `Dialog` from `oscilloscope/dialog` for scrollable inspectors with Kumo menus.
   Edit `src/dialog.tsx` and run `npm run build:dialog` to regenerate the shipped module and types.
+- Use `Waveform` from `oscilloscope/waveform` for live audio and dictation traces.
+  Edit `src/waveform.tsx` and run `npm run build:waveform` to regenerate the shipped module and types.
 - See `docs/charts.md` for `oscilloscope/charts`. Edit `charts.js` and regenerate its
   declarations with `npm run types:charts` when the public types change.
 

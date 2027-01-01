@@ -28,7 +28,7 @@ try {
   execFileSync(process.execPath, [
     "--input-type=module",
     "-e",
-    'import { Dialog } from "oscilloscope/dialog"; import assert from "node:assert/strict"; assert.equal(typeof Dialog, "function");',
+    'import { Dialog } from "oscilloscope/dialog"; import { Waveform } from "oscilloscope/waveform"; import assert from "node:assert/strict"; assert.equal(typeof Dialog, "function"); assert.equal(typeof Waveform, "function");',
   ]);
   const entry = join(app, "entry.js");
   for (const imports of [
@@ -49,6 +49,10 @@ try {
     assert.ok(
       /--color-kumo-brand:\s*var\(--osc-blue\)/.test(css),
       "Missing theme in " + imports.join(" + "),
+    );
+    assert.ok(
+      /--osc-waveform-bg/.test(css) && /\.osc-waveform/.test(css),
+      "Missing waveform styles in " + imports.join(" + "),
     );
   }
 } finally {

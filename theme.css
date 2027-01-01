@@ -10,5 +10,6 @@
 @import "./theme/navigation.css";
 @import "./theme/overlays.css";
 @import "./theme/dialog.css";
+@import "./theme/waveform.css";
 @import "./theme/data.css";
 @import "./theme/accessibility.css";

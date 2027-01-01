@@ -19,6 +19,7 @@ import { Actions, Details, Modal, Setup, InspectCapture, Hint, Notices, Remove }
 import { Flags, Messages, Levels, Pending, Blank, Type, Logos } from "./Feedback";
 import { Trail, TabStyles, Pages, Contents, ViewChoice } from "./Navigation";
 import { Results, Card, Layout, Diagram, Copy, Source, Highlighted, Disclosure } from "./Data";
+import { WaveformExamples } from "./Waveform";
 import { createChartTheme, type ChartColors } from "oscilloscope/charts";
 import { phosphor, red } from "./palettes";
 import { LoadBoundary } from "./LoadBoundary";
@@ -188,6 +189,7 @@ const pages: Page[] = [
     examples: [
       ["TimeseriesChart ChartLegend", History, true],
       ["Chart", ColorDisplays, true],
+      ["OscilloscopeWaveform", WaveformExamples, true],
       ["SankeyChart", Distribution, true],
     ],
   },

@@ -37,6 +37,7 @@ const required = new Set([
   "CodeHighlighted",
   "CodeBlock",
   "OscilloscopeDialog",
+  "OscilloscopeWaveform",
 ]);
 
 async function openCatalogue(page: Page) {
