@@ -469,6 +469,17 @@
     text-transform: uppercase;
     color: var(--osc-muted);
   }
+  & .display-keys button {
+    padding-inline: 4px;
+    min-width: 36px;
+    & svg {
+      display: block;
+      outline: 1px solid #fff5;
+    }
+    & svg[data-swatch="transparent"] {
+      outline: 1px solid var(--osc-rule);
+    }
+  }
 }
 .waveform-well {
   padding: 10px 12px;
@@ -476,6 +487,9 @@
   background: var(--osc-paper);
   box-shadow: var(--osc-well);
   min-width: 0;
+  &.solid {
+    padding: 0;
+  }
 }
 .waveform-composer {
   border: 1px solid var(--osc-edge);

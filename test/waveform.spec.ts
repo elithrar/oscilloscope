@@ -1,32 +1,32 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { contained, expect, sample, test, visit } from "./helpers";
 
-async function dominantCanvasRgb(
+async function hasCanvasRgb(
   canvasLocator: ReturnType<import("@playwright/test").Locator["locator"]>,
+  target: readonly [number, number, number],
 ) {
-  return canvasLocator.evaluate((canvas: HTMLCanvasElement) => {
+  return canvasLocator.evaluate((canvas: HTMLCanvasElement, [tr, tg, tb]) => {
     const ctx = canvas.getContext("2d");
-    if (!ctx || canvas.width === 0 || canvas.height === 0) return null;
+    if (!ctx || canvas.width === 0 || canvas.height === 0) return false;
     const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-    // Find the strongest opaque pixel (the sine trace itself).
-    let bestAlpha = 0;
-    let best: [number, number, number] | null = null;
     for (let i = 0; i < data.length; i += 4) {
-      const a = data[i + 3] ?? 0;
-      if (a > bestAlpha) {
-        bestAlpha = a;
-        best = [data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0];
-        if (bestAlpha === 255) break;
+      if ((data[i + 3] ?? 0) < 220) continue;
+      if (
+        Math.abs((data[i] ?? 0) - tr) <= 3 &&
+        Math.abs((data[i + 1] ?? 0) - tg) <= 3 &&
+        Math.abs((data[i + 2] ?? 0) - tb) <= 3
+      ) {
+        return true;
       }
     }
-    return best;
-  });
+    return false;
+  }, target);
 }
 
-test("OscilloscopeWaveform renders standalone, dictation flow, overrides, and prop docs cleanly in both modes", async ({
+test("OscilloscopeWaveform renders standalone, dictation flow, palette swatches, and prop docs cleanly in both modes", async ({
   page,
 }) => {
-  await visit(page, "charts/OscilloscopeWaveform");
+  await visit(page, "inputs/OscilloscopeWaveform");
   const card = sample(page, "OscilloscopeWaveform");
   await expect(card).toBeVisible();
 
@@ -36,13 +36,12 @@ test("OscilloscopeWaveform renders standalone, dictation flow, overrides, and pr
   await expect(standalone).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 
   // Verify default light-mode chart blue (#143dcd -> rgb(20, 61, 205)) is actually drawn on canvas.
-  const lightRgb = await dominantCanvasRgb(canvas);
-  expect(lightRgb).toEqual([20, 61, 205]);
+  await expect.poll(() => hasCanvasRgb(canvas, [20, 61, 205])).toBe(true);
 
-  // Verify all 16 documented props and 4 CSS tokens appear in the tables.
+  // Verify all 17 documented props and 4 CSS tokens appear in the tables.
   const propsTable = card.getByRole("table", { name: "Waveform props" });
   await expect(propsTable).toBeVisible();
-  await expect(propsTable.locator("tbody tr")).toHaveCount(16);
+  await expect(propsTable.locator("tbody tr")).toHaveCount(17);
   const tokensTable = card.getByRole("table", { name: "Waveform CSS tokens" });
   await expect(tokensTable).toBeVisible();
   await expect(tokensTable.locator("tbody tr")).toHaveCount(4);
@@ -51,16 +50,36 @@ test("OscilloscopeWaveform renders standalone, dictation flow, overrides, and pr
   await card.locator(".waveform-well").evaluate((el: HTMLElement) => {
     el.style.setProperty("--osc-waveform-color", "rgb(180, 40, 20)");
   });
-  await expect.poll(() => dominantCanvasRgb(canvas)).toEqual([180, 40, 20]);
+  await expect.poll(() => hasCanvasRgb(canvas, [180, 40, 20])).toBe(true);
   await card.locator(".waveform-well").evaluate((el: HTMLElement) => {
     el.style.removeProperty("--osc-waveform-color");
   });
-  await expect.poll(() => dominantCanvasRgb(canvas)).toEqual([20, 61, 205]);
+  await expect.poll(() => hasCanvasRgb(canvas, [20, 61, 205])).toBe(true);
 
-  // Verify prop color override updates actual rendered pixels too.
-  await card.getByRole("switch", { name: "Custom color" }).click();
-  await expect.poll(() => dominantCanvasRgb(canvas)).toEqual([25, 98, 71]);
-  await card.getByRole("switch", { name: "Custom color" }).click();
+  // Verify 3-swatch style picker: Blue on transparent (1st), Green on black (2nd), White on blue (3rd).
+  const well = card.locator(".waveform-well");
+  const initialWellHeight = (await well.boundingBox())?.height ?? 0;
+  const blueTransparentBtn = card.getByRole("button", { name: "Blue on transparent" });
+  const greenBlackBtn = card.getByRole("button", { name: "Green on black" });
+  const whiteBlueBtn = card.getByRole("button", { name: "White on blue" });
+  await expect(blueTransparentBtn).toHaveAttribute("aria-pressed", "true");
+
+  await greenBlackBtn.click();
+  await expect(greenBlackBtn).toHaveAttribute("aria-pressed", "true");
+  await expect(standalone).toHaveCSS("background-color", "rgb(0, 0, 0)");
+  await expect.poll(() => hasCanvasRgb(canvas, [100, 255, 145])).toBe(true);
+  expect((await well.boundingBox())?.height ?? 0).toBeCloseTo(initialWellHeight, 0);
+
+  await whiteBlueBtn.click();
+  await expect(whiteBlueBtn).toHaveAttribute("aria-pressed", "true");
+  await expect(standalone).toHaveCSS("background-color", "rgb(20, 61, 205)");
+  await expect.poll(() => hasCanvasRgb(canvas, [255, 255, 255])).toBe(true);
+  expect((await well.boundingBox())?.height ?? 0).toBeCloseTo(initialWellHeight, 0);
+
+  await blueTransparentBtn.click();
+  await expect(blueTransparentBtn).toHaveAttribute("aria-pressed", "true");
+  await expect(standalone).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect.poll(() => hasCanvasRgb(canvas, [20, 61, 205])).toBe(true);
 
   // Light mode containment + accessibility check.
   await contained(page);
@@ -71,7 +90,7 @@ test("OscilloscopeWaveform renders standalone, dictation flow, overrides, and pr
 
   // Dark mode trace color updates rendered pixels (#7da4ff -> rgb(125, 164, 255)) and active preset button stays high-contrast.
   await page.evaluate(() => document.documentElement.setAttribute("data-mode", "dark"));
-  await expect.poll(() => dominantCanvasRgb(canvas)).toEqual([125, 164, 255]);
+  await expect.poll(() => hasCanvasRgb(canvas, [125, 164, 255])).toBe(true);
   const activePreset = card.getByRole("button", { name: "Speech", pressed: true });
   const presetContrast = await activePreset.evaluate((btn) => {
     const cs = getComputedStyle(btn);
@@ -102,7 +121,7 @@ test("Dictation flow streams text, manages focus, pauses when hidden, Stop prese
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await visit(page, "charts/OscilloscopeWaveform");
+  await visit(page, "inputs/OscilloscopeWaveform");
   const card = sample(page, "OscilloscopeWaveform");
   const textarea = card.getByRole("textbox", { name: "Dictated prompt" });
 

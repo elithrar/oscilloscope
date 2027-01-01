@@ -10,6 +10,7 @@ const base = {
   strokeWidth: 1.6,
   height: 29,
   color: "#143dcd",
+  backgroundColor: "transparent",
   gridColor: "rgba(20, 61, 205, 0.14)",
   axisColor: "rgba(20, 61, 205, 0.30)",
   label: "Live dictation waveform",

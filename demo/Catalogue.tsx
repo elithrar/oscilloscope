@@ -110,6 +110,7 @@ const pages: Page[] = [
       ["InputArea Textarea", Notes],
       ["TagInput", Tags],
       ["SensitiveInput", Secret],
+      ["OscilloscopeWaveform", WaveformExamples, true],
     ],
   },
   {
@@ -189,7 +190,6 @@ const pages: Page[] = [
     examples: [
       ["TimeseriesChart ChartLegend", History, true],
       ["Chart", ColorDisplays, true],
-      ["OscilloscopeWaveform", WaveformExamples, true],
       ["SankeyChart", Distribution, true],
     ],
   },

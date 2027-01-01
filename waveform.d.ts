@@ -18,6 +18,8 @@ export interface WaveformProps {
   strokeWidth?: number;
   /** Override the waveform trace color (CSS color value). Defaults to `--osc-waveform-color`. */
   color?: string;
+  /** Override the surface background color (CSS color value). Defaults to `--osc-waveform-bg` (`transparent`). */
+  backgroundColor?: string;
   /** Override the faint vertical grid line color. Defaults to `--osc-waveform-grid`. */
   gridColor?: string;
   /** Override the horizontal center baseline color. Defaults to `--osc-waveform-axis`. */
@@ -41,6 +43,7 @@ export declare function Waveform({
   speed,
   strokeWidth,
   color,
+  backgroundColor,
   gridColor,
   axisColor,
   height,

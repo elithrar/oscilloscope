@@ -1,9 +1,61 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Button, ButtonGroup, Switch, Table } from "@cloudflare/kumo";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { Button, ButtonGroup, Table } from "@cloudflare/kumo";
 import { ArrowUpIcon, MicrophoneIcon, StopIcon } from "@phosphor-icons/react";
-import { Waveform } from "oscilloscope/waveform";
+import { Waveform, type WaveformProps } from "oscilloscope/waveform";
+import { phosphor } from "./palettes";
 
 type SignalPreset = "speech" | "steady" | "quiet" | "paused";
+
+interface WaveformStyleChoice {
+  id: "transparent" | "phosphor" | "blue";
+  name: string;
+  solid: boolean;
+  swatchStyle: CSSProperties;
+  props: Pick<WaveformProps, "backgroundColor" | "color" | "gridColor" | "axisColor">;
+}
+
+const WAVEFORM_STYLES: readonly WaveformStyleChoice[] = [
+  {
+    id: "transparent",
+    name: "Blue on transparent",
+    solid: false,
+    swatchStyle: {
+      color: "light-dark(#143dcd, #7da4ff)",
+      backgroundColor: "var(--osc-paper)",
+    },
+    props: {},
+  },
+  {
+    id: "phosphor",
+    name: "Green on black",
+    solid: true,
+    swatchStyle: {
+      color: phosphor.foregroundColor,
+      backgroundColor: phosphor.backgroundColor,
+    },
+    props: {
+      backgroundColor: phosphor.backgroundColor,
+      color: phosphor.foregroundColor,
+      gridColor: phosphor.gridColor,
+      axisColor: "#348f5a",
+    },
+  },
+  {
+    id: "blue",
+    name: "White on blue",
+    solid: true,
+    swatchStyle: {
+      color: "#ffffff",
+      backgroundColor: "#143dcd",
+    },
+    props: {
+      backgroundColor: "#143dcd",
+      color: "#ffffff",
+      gridColor: "#ffffff2e",
+      axisColor: "#ffffff66",
+    },
+  },
+];
 
 const SCRIPT = [
   "Focus",
@@ -53,6 +105,12 @@ const PROP_ROWS: ReadonlyArray<readonly [prop: string, type: string, def: string
     "string",
     "--osc-waveform-color",
     "Trace stroke override. Defaults to chart blue (#143dcd light / #7da4ff dark).",
+  ],
+  [
+    "backgroundColor",
+    "string",
+    "--osc-waveform-bg",
+    "Surface background override. Defaults to transparent.",
   ],
   [
     "gridColor",
@@ -110,7 +168,7 @@ function simulatedSpeech(seconds: number): number {
 
 export function WaveformExamples() {
   const [signal, setSignal] = useState<SignalPreset>("speech");
-  const [customColor, setCustomColor] = useState(false);
+  const [palette, setPalette] = useState<WaveformStyleChoice>(WAVEFORM_STYLES[0]!);
 
   const signalRef = useRef<SignalPreset>(signal);
   const startedRef = useRef<number | null>(null);
@@ -206,15 +264,42 @@ export function WaveformExamples() {
                 </Button>
               ))}
             </ButtonGroup>
-            <Switch label="Custom color" checked={customColor} onCheckedChange={setCustomColor} />
+            <ButtonGroup aria-label="Waveform colors" className="display-keys">
+              {WAVEFORM_STYLES.map((choice) => (
+                <Button
+                  key={choice.id}
+                  size="sm"
+                  aria-pressed={palette.id === choice.id}
+                  aria-label={choice.name}
+                  title={choice.name}
+                  onClick={() => setPalette(choice)}
+                >
+                  <svg
+                    viewBox="0 0 30 16"
+                    width="30"
+                    height="16"
+                    aria-hidden="true"
+                    data-swatch={choice.id}
+                    style={choice.swatchStyle}
+                  >
+                    <path
+                      d="M2 8C5 8 5 3 8.5 3S11.5 8 15 8 18 13 21.5 13 25 8 28 8"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                    />
+                  </svg>
+                </Button>
+              ))}
+            </ButtonGroup>
           </div>
         </div>
-        <div className="waveform-well">
+        <div className={palette.solid ? "waveform-well solid" : "waveform-well"}>
           <Waveform
             active={signal !== "paused"}
             getLevel={getStandaloneLevel}
-            height={56}
-            color={customColor ? "#196247" : undefined}
+            height={palette.solid ? 76 : 56}
+            {...palette.props}
             label="Standalone sine waveform preview"
           />
         </div>
