@@ -447,3 +447,109 @@
     letter-spacing: 0.035em;
   }
 }
+.waveform-demo {
+  gap: 20px;
+}
+.waveform-section {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.waveform-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  & > h3 {
+    margin: 0;
+    font-size: var(--osc-small);
+    font-weight: 500;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    color: var(--osc-muted);
+  }
+}
+.waveform-well {
+  padding: 10px 12px;
+  border: 1px solid var(--osc-edge);
+  background: var(--osc-paper);
+  box-shadow: var(--osc-well);
+  min-width: 0;
+}
+.waveform-composer {
+  border: 1px solid var(--osc-edge);
+  background: var(--osc-paper);
+  box-shadow: var(--osc-well);
+  min-width: 0;
+}
+.waveform-textarea {
+  display: block;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 12px 6px;
+  border: none;
+  background: transparent;
+  color: var(--osc-ink);
+  caret-color: var(--osc-level);
+  font: 400 var(--osc-body)/1.5 var(--osc-mono);
+  resize: none;
+  &::placeholder {
+    color: var(--text-color-kumo-placeholder);
+  }
+  &:focus-visible {
+    outline: none;
+  }
+}
+@media (pointer: coarse) {
+  .waveform-textarea {
+    font-size: max(1rem, 16px);
+  }
+}
+.waveform-composer:has(.waveform-textarea:focus-visible) {
+  outline: 2px solid var(--osc-focus);
+  outline-offset: 2px;
+}
+.waveform-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px 7px 12px;
+  min-height: 40px;
+  min-width: 0;
+}
+.waveform-slot {
+  flex: 1;
+  min-width: 0;
+}
+.waveform-idle-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-inline-start: auto;
+}
+.waveform-sent {
+  display: block;
+  font-size: var(--osc-label);
+  color: var(--osc-muted);
+  overflow-wrap: anywhere;
+  &[hidden] {
+    display: none;
+  }
+  & > span {
+    color: var(--osc-ink);
+  }
+}
+.waveform-props {
+  overflow-x: auto;
+  max-width: 100%;
+  & table {
+    width: 100%;
+  }
+  & td:not(:last-child) {
+    white-space: nowrap;
+  }
+  & td:last-child {
+    min-width: 14rem;
+  }
+}
