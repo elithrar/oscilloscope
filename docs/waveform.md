@@ -23,36 +23,37 @@ When `active` is `false`, `document.hidden` is `true`, or `prefers-reduced-motio
 
 ## Styling and overrides
 
-By default the surface is transparent (`--osc-waveform-bg: transparent`) and uses Oscilloscope's chart blue (`#143dcd` in light mode, `#7da4ff` in dark mode) with faint vertical divisions and a moderate center baseline. Override colors with props (`color`, `gridColor`, `axisColor`) or CSS custom properties on the component or any ancestor:
+By default the surface is transparent (`--osc-waveform-bg: transparent`) and uses Oscilloscope's chart blue (`#143dcd` in light mode, `#7da4ff` in dark mode) with faint vertical divisions and a moderate center baseline. Override colors with props (`color`, `backgroundColor`, `gridColor`, `axisColor`) or CSS custom properties on the component or any ancestor:
 
 ```css
 .custom-wave {
-  --osc-waveform-bg: transparent;
-  --osc-waveform-color: #196247;
-  --osc-waveform-grid: color-mix(in srgb, var(--osc-waveform-color) 15%, transparent);
-  --osc-waveform-axis: color-mix(in srgb, var(--osc-waveform-color) 31%, transparent);
+  --osc-waveform-bg: #000000;
+  --osc-waveform-color: #64ff91;
+  --osc-waveform-grid: #21603b;
+  --osc-waveform-axis: #348f5a;
 }
 ```
 
 ## Props
 
-| Prop          | Type                      | Default                | Description                                                                 |
-| ------------- | ------------------------- | ---------------------- | --------------------------------------------------------------------------- |
-| `active`      | `boolean`                 | `true`                 | Runs the animation loop and input sampling while `true`.                    |
-| `analyser`    | `AnalyserNode \| null`    | `null`                 | Web Audio `AnalyserNode` sampled directly per animation frame.              |
-| `getLevel`    | `() => number`            | —                      | Per-frame `0..1` amplitude callback without React re-renders.               |
-| `level`       | `number`                  | —                      | Static or controlled `0..1` input amplitude.                                |
-| `divisions`   | `number`                  | `10`                   | Horizontal grid intervals (`divisions - 1` vertical lines; `0` hides them). |
-| `cycles`      | `number`                  | `5.5`                  | Sine cycles displayed across the width.                                     |
-| `speed`       | `number`                  | `1.5`                  | Rightward travel speed in cycles per second.                                |
-| `strokeWidth` | `number`                  | `1.6`                  | Sine trace stroke width in CSS pixels.                                      |
-| `color`       | `string`                  | `--osc-waveform-color` | Override trace stroke color.                                                |
-| `gridColor`   | `string`                  | `--osc-waveform-grid`  | Override faint vertical grid color.                                         |
-| `axisColor`   | `string`                  | `--osc-waveform-axis`  | Override center horizontal baseline color.                                  |
-| `height`      | `CSSProperties["height"]` | `3rem`                 | CSS height or pixels; defaults to `3rem` via CSS unless overridden.         |
-| `label`       | `string`                  | —                      | Accessible label (`role="img"`); hidden from assistive tech when omitted.   |
-| `id`          | `string`                  | —                      | Element ID on the `.osc-waveform` wrapper.                                  |
-| `className`   | `string`                  | —                      | Appended to `.osc-waveform`.                                                |
-| `style`       | `CSSProperties`           | —                      | Inline style overrides including CSS custom properties.                     |
+| Prop              | Type                      | Default                | Description                                                                 |
+| ----------------- | ------------------------- | ---------------------- | --------------------------------------------------------------------------- |
+| `active`          | `boolean`                 | `true`                 | Runs the animation loop and input sampling while `true`.                    |
+| `analyser`        | `AnalyserNode \| null`    | `null`                 | Web Audio `AnalyserNode` sampled directly per animation frame.              |
+| `getLevel`        | `() => number`            | —                      | Per-frame `0..1` amplitude callback without React re-renders.               |
+| `level`           | `number`                  | —                      | Static or controlled `0..1` input amplitude.                                |
+| `divisions`       | `number`                  | `10`                   | Horizontal grid intervals (`divisions - 1` vertical lines; `0` hides them). |
+| `cycles`          | `number`                  | `5.5`                  | Sine cycles displayed across the width.                                     |
+| `speed`           | `number`                  | `1.5`                  | Rightward travel speed in cycles per second.                                |
+| `strokeWidth`     | `number`                  | `1.6`                  | Sine trace stroke width in CSS pixels.                                      |
+| `color`           | `string`                  | `--osc-waveform-color` | Override trace stroke color.                                                |
+| `backgroundColor` | `string`                  | `--osc-waveform-bg`    | Override surface background color (`transparent` by default).               |
+| `gridColor`       | `string`                  | `--osc-waveform-grid`  | Override faint vertical grid color.                                         |
+| `axisColor`       | `string`                  | `--osc-waveform-axis`  | Override center horizontal baseline color.                                  |
+| `height`          | `CSSProperties["height"]` | `3rem`                 | CSS height or pixels; defaults to `3rem` via CSS unless overridden.         |
+| `label`           | `string`                  | —                      | Accessible label (`role="img"`); hidden from assistive tech when omitted.   |
+| `id`              | `string`                  | —                      | Element ID on the `.osc-waveform` wrapper.                                  |
+| `className`       | `string`                  | —                      | Appended to `.osc-waveform`.                                                |
+| `style`           | `CSSProperties`           | —                      | Inline style overrides including CSS custom properties.                     |
 
-See the interactive [standalone and dictation flow examples](../demo/Waveform.tsx) in the catalogue under **Charts → Oscilloscope Waveform**.
+See the interactive [standalone and dictation flow examples](../demo/Waveform.tsx) in the catalogue under **Inputs → Oscilloscope Waveform**.

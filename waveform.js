@@ -59,6 +59,7 @@ export function Waveform({
   speed = 1.5,
   strokeWidth = 1.6,
   color,
+  backgroundColor,
   gridColor,
   axisColor,
   height,
@@ -380,6 +381,7 @@ export function Waveform({
     active,
     analyser,
     color,
+    backgroundColor,
     gridColor,
     axisColor,
     divisions,
@@ -394,6 +396,7 @@ export function Waveform({
     style !== undefined ||
     height !== undefined ||
     color !== undefined ||
+    backgroundColor !== undefined ||
     gridColor !== undefined ||
     axisColor !== undefined;
   const mergedStyle = hasInline
@@ -401,6 +404,7 @@ export function Waveform({
         ...style,
         ...(height !== undefined ? { height } : null),
         ...(color !== undefined ? { "--osc-waveform-color": color } : null),
+        ...(backgroundColor !== undefined ? { "--osc-waveform-bg": backgroundColor } : null),
         ...(gridColor !== undefined ? { "--osc-waveform-grid": gridColor } : null),
         ...(axisColor !== undefined ? { "--osc-waveform-axis": axisColor } : null),
       }
