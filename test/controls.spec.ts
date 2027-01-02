@@ -1,4 +1,5 @@
-import { expect, group, sample, test, visit } from "./helpers";
+import { AxeBuilder } from "@axe-core/playwright";
+import { contained, expect, group, sample, test, visit } from "./helpers";
 
 test("keys, checkbox groups, switches, radio cards and sliders reflect changes", async ({ page }) => {
   await visit(page, "controls");
@@ -75,6 +76,107 @@ test("input validation, tag editing and chip removal", async ({ page }) => {
     await expect(chips.getByRole("button", { name: "Remove Phase" })).toHaveCount(0);
     await expect(chips.getByRole("button", { name: "Remove Period" })).toBeVisible();
     await page.keyboard.press("Escape");
+  });
+});
+
+test("touch inputs avoid iOS focus zoom across Kumo and native form controls", async ({
+  page,
+  hasTouch,
+}) => {
+  const kumoExpected = hasTouch ? "16px" : "12px";
+  const bodyExpected = hasTouch ? "16px" : "13px";
+
+  await visit(page, "controls");
+  const toolbar = sample(page, "Toolbar");
+  await expect(toolbar.getByRole("spinbutton", { name: "Offset" })).toHaveCSS("font-size", kumoExpected);
+  await expect(toolbar.getByRole("link", { name: "Plot" })).toHaveCSS("font-size", "12px");
+  await contained(page);
+
+  await group(page, "inputs");
+  await expect(sample(page, "Input").getByRole("textbox")).toHaveCSS("font-size", kumoExpected);
+  await expect(sample(page, "InputGroup").getByRole("spinbutton")).toHaveCSS("font-size", kumoExpected);
+  await expect(sample(page, "Textarea").locator("textarea").first()).toHaveCSS(
+    "font-size",
+    kumoExpected,
+  );
+  await expect(sample(page, "TagInput").locator("input").first()).toHaveCSS("font-size", kumoExpected);
+  await expect(
+    sample(page, "OscilloscopeWaveform").getByRole("textbox", { name: "Dictated prompt" }),
+  ).toHaveCSS("font-size", bodyExpected);
+  await contained(page);
+
+  await group(page, "pickers");
+  await expect(sample(page, "Combobox").getByPlaceholder("Select a probe")).toHaveCSS(
+    "font-size",
+    kumoExpected,
+  );
+  await expect(sample(page, "Autocomplete").getByPlaceholder("Find a measurement")).toHaveCSS(
+    "font-size",
+    kumoExpected,
+  );
+
+  // Native form controls and custom fields using --osc-field-font inside osc-dialog.
+  await page.evaluate(() => {
+    const style = document.createElement("style");
+    style.id = "test-native-dialog-style";
+    style.textContent = `
+      #test-native-dialog .test-fields { display: grid; gap: 8px; padding: 12px; }
+      #test-native-dialog .test-fields :is(input, textarea, select) { min-height: 28px; }
+      .test-palette-input { font-size: var(--osc-field-font, var(--osc-body)); }
+    `;
+    document.head.append(style);
+    const dialog = document.createElement("dialog");
+    dialog.id = "test-native-dialog";
+    dialog.className = "osc-dialog";
+    dialog.setAttribute("aria-label", "Native search dialog");
+    dialog.innerHTML = `<div class="test-fields">
+      <input id="native-text" type="text" aria-label="Native text">
+      <input id="native-search" type="search" aria-label="Native search">
+      <input id="custom-palette" type="text" class="test-palette-input" aria-label="Palette search">
+      <textarea id="native-textarea" aria-label="Native notes"></textarea>
+      <select id="native-select" aria-label="Native select"><option>Option A</option></select>
+      <input id="native-button" type="button" value="Apply">
+    </div>`;
+    document.body.append(dialog);
+    dialog.showModal();
+  });
+
+  for (const id of ["native-text", "native-search", "native-textarea", "native-select"]) {
+    const size = await page
+      .locator("#" + id)
+      .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+    if (hasTouch) expect(size, id).toBeGreaterThanOrEqual(16);
+    else expect(size, id).toBeLessThan(16);
+  }
+  await expect(page.locator("#custom-palette")).toHaveCSS("font-size", bodyExpected);
+  const buttonSize = await page
+    .locator("#native-button")
+    .evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  expect(buttonSize).toBeLessThan(16);
+  const dialogBounds = await page.locator("#test-native-dialog").evaluate((el) => {
+    const rect = el.getBoundingClientRect();
+    return { left: rect.left, right: window.innerWidth - rect.right };
+  });
+  expect(dialogBounds.left).toBeGreaterThanOrEqual(0);
+  expect(dialogBounds.right).toBeGreaterThanOrEqual(0);
+
+  if (hasTouch) {
+    // Keep at least 16px when root text shrinks and scale up when enlarged.
+    await page.addStyleTag({ content: "html { font-size: 90% }" });
+    await expect(page.locator("#custom-palette")).toHaveCSS("font-size", "16px");
+    await page.addStyleTag({ content: "html { font-size: 150% }" });
+    await expect(page.locator("#custom-palette")).toHaveCSS("font-size", "24px");
+    await page.addStyleTag({ content: "html { font-size: 100% }" });
+  }
+
+  const audit = await new AxeBuilder({ page })
+    .include("#test-native-dialog")
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(audit.violations.map((v) => v.id)).toEqual([]);
+  await page.evaluate(() => {
+    document.getElementById("test-native-dialog")?.remove();
+    document.getElementById("test-native-dialog-style")?.remove();
   });
 });
 
