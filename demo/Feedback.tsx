@@ -1,14 +1,4 @@
-import {
-  Badge,
-  Banner,
-  CloudflareLogo,
-  Empty,
-  Loader,
-  Meter,
-  PoweredByCloudflare,
-  SkeletonLine,
-  Text,
-} from "@cloudflare/kumo";
+import { Badge, Banner, Empty, Loader, Meter, SkeletonLine, Text } from "@cloudflare/kumo";
 import { InfoIcon, WarningIcon, WarningCircleIcon, WaveformIcon } from "@phosphor-icons/react";
 
 export function Flags() {
@@ -127,14 +117,6 @@ export function Type() {
         Timebase 1 ms/div
       </Text>
       <Text variant="error">Input exceeds 4 V.</Text>
-    </div>
-  );
-}
-export function Logos() {
-  return (
-    <div className="row logos">
-      <CloudflareLogo className="logotype" />
-      <PoweredByCloudflare />
     </div>
   );
 }

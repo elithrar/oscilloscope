@@ -123,6 +123,60 @@ test("the inspection dialog focuses its title, keeps menus inside and restores t
   await expect(dialog).toBeHidden();
 });
 
+test("the about dialog renders a centered logo plate, fits both modes, and restores focus", async ({
+  page,
+  isMobile,
+}) => {
+  await visit(page, "overlays/OscilloscopeAboutDialog");
+  const opener = sample(page, "OscilloscopeAboutDialog").getByRole("button", {
+    name: "About Oscilloscope",
+    exact: true,
+  });
+  if (isMobile) await opener.tap();
+  else await opener.press("Enter");
+  const dialog = page.getByRole("dialog");
+  const title = dialog.getByRole("heading", { name: "About Oscilloscope" });
+  const plate = dialog.locator(".osc-about-logo-plate");
+  const lines = dialog.locator(".osc-about-lines");
+
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveClass(/osc-about-dialog/);
+  await expect(dialog).toHaveAccessibleName("About Oscilloscope");
+  await expect(title).toBeFocused();
+  await expect(plate).toBeVisible();
+  await expect(plate).toHaveCSS("background-color", "rgb(0, 0, 0)");
+  await expect(lines).toContainText("BSD-3-Clause license");
+  await expect(lines).toContainText("Oscilloscope is a Kumo theme");
+  await expect(lines).toContainText("Matt Silverlock");
+  await expect(dialog.locator(".osc-dialog-body")).toHaveCSS("text-align", "center");
+
+  const width = await dialog.evaluate((el) => el.getBoundingClientRect().width);
+  const viewportWidth = page.viewportSize()?.width ?? 0;
+  expect(width).toBeLessThanOrEqual(Math.min(496, viewportWidth));
+  await contained(page);
+
+  for (const dark of [false, true]) {
+    if (dark) await page.evaluate(() => document.documentElement.setAttribute("data-mode", "dark"));
+    const audit = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(audit.violations.map((v) => v.id)).toEqual([]);
+  }
+  await page.evaluate(() => document.documentElement.removeAttribute("data-mode"));
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  if (!isMobile) await expect(opener).toBeFocused();
+
+  const iconOpener = sample(page, "OscilloscopeAboutDialog").getByRole("button", {
+    name: "Open About Oscilloscope",
+  });
+  await iconOpener.click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(dialog).toBeHidden();
+});
+
 test("non-closedBy backdrop fallback ignores pointer drags across the dialog edge", async ({ page }) => {
   await page.addInitScript(() => {
     delete (HTMLDialogElement.prototype as { closedBy?: unknown }).closedBy;

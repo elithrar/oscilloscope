@@ -19,6 +19,7 @@ const utilities = new Set([
   "TooltipProvider",
   "ToastProvider",
 ]);
+const excluded = new Set(["CloudflareLogo", "PoweredByCloudflare"]);
 const exports = Object.entries(Kumo);
 const views = exports
   .filter(([name, component]) => {
@@ -31,15 +32,18 @@ const views = exports
     );
   })
   .map(([name]) => name);
-const required = new Set([
-  ...Object.keys(registry.components),
-  ...views,
-  "CodeHighlighted",
-  "CodeBlock",
-  "OscilloscopeCodeBlock",
-  "OscilloscopeDialog",
-  "OscilloscopeWaveform",
-]);
+const required = new Set(
+  [
+    ...Object.keys(registry.components),
+    ...views,
+    "CodeHighlighted",
+    "CodeBlock",
+    "OscilloscopeCodeBlock",
+    "OscilloscopeDialog",
+    "OscilloscopeAboutDialog",
+    "OscilloscopeWaveform",
+  ].filter((name) => !excluded.has(name)),
+);
 
 async function openCatalogue(page: Page) {
   await visit(page, "controls");
@@ -63,9 +67,6 @@ test("the catalogue covers Kumo’s registry and exports, including the range pi
       await expect(page.locator(".sheet canvas").first()).toBeVisible();
     if (id === "type") {
       await expect(page.locator("pre.shiki")).toBeVisible();
-      await expect(
-        sample(page, "PoweredByCloudflare").getByRole("link", { name: /Powered by Cloudflare/ }),
-      ).toBeVisible();
     }
     if (id === "data") await expect(page.locator("[data-node-id]").first()).toBeVisible();
     await contained(page);

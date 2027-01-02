@@ -15,8 +15,18 @@ import {
   Calendar,
   DateWindow,
 } from "./Inputs";
-import { Actions, Details, Modal, Setup, InspectCapture, Hint, Notices, Remove } from "./Overlays";
-import { Flags, Messages, Levels, Pending, Blank, Type, Logos } from "./Feedback";
+import {
+  AboutPanel,
+  Actions,
+  Details,
+  Modal,
+  Setup,
+  InspectCapture,
+  Hint,
+  Notices,
+  Remove,
+} from "./Overlays";
+import { Flags, Messages, Levels, Pending, Blank, Type } from "./Feedback";
 import { Trail, TabStyles, Pages, Contents, ViewChoice } from "./Navigation";
 import {
   Results,
@@ -142,7 +152,8 @@ const pages: Page[] = [
       ["Popover", Details],
       ["Dialog", Modal],
       ["LayerDialog", Setup],
-      ["OscilloscopeDialog", InspectCapture, true],
+      ["OscilloscopeDialog", InspectCapture],
+      ["OscilloscopeAboutDialog", AboutPanel],
       ["Tooltip", Hint],
       ["DeleteResource", Remove],
       ["Toasty Toast", Notices, true],
@@ -192,7 +203,6 @@ const pages: Page[] = [
       ["Code CodeBlock", Source, true],
       ["CodeHighlighted", Highlighted, true],
       ["OscilloscopeCodeBlock", PierreCode, true],
-      ["CloudflareLogo PoweredByCloudflare", Logos, true],
     ],
   },
   {
