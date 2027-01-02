@@ -36,6 +36,7 @@ const required = new Set([
   ...views,
   "CodeHighlighted",
   "CodeBlock",
+  "OscilloscopeCodeBlock",
   "OscilloscopeDialog",
   "OscilloscopeWaveform",
 ]);

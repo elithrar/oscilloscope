@@ -14,7 +14,7 @@ npm install @cloudflare/kumo @phosphor-icons/react github:elithrar/oscilloscope#
 
 Match Kumo to `peerDependencies` in the selected revision's [package.json](package.json).
 Use Kumo's peer ranges for `react`, `react-dom` and `@phosphor-icons/react`.
-Add `echarts` for ECharts components.
+Add `echarts` for ECharts components, or `@pierre/diffs` for `oscilloscope/code` and `oscilloscope/code/ssr`.
 
 - Import components from `@cloudflare/kumo` as in the [React example](README.md#install).
 - Load `oscilloscope/styles.css` once at the app entry point. If Kumo's CSS is already
@@ -32,6 +32,10 @@ Add `echarts` for ECharts components.
   Edit `src/dialog.tsx` and run `npm run build:dialog` to regenerate the shipped module and types.
 - Use `Waveform` from `oscilloscope/waveform` for live audio and dictation traces.
   Edit `src/waveform.tsx` and run `npm run build:waveform` to regenerate the shipped module and types.
+- Use `CodeBlock` from `oscilloscope/code` (or `preloadCodeBlock` / `renderCodeBlockHTML` from
+  `oscilloscope/code/ssr` for zero-JS SSR/Astro) for `@pierre/diffs` syntax highlighting.
+  Edit `src/code-options.ts`, `src/code.tsx`, or `src/code-ssr.ts` and run `npm run build:code`
+  to regenerate the shipped modules and types.
 - See `docs/charts.md` for `oscilloscope/charts`. Edit `charts.js` and regenerate its
   declarations with `npm run types:charts` when the public types change.
 

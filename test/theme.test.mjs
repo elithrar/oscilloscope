@@ -2,6 +2,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { chart, createChartTheme, traces, withOscilloscope } from "oscilloscope/charts";
+import {
+  OSCILLOSCOPE_CODE_CSS,
+  OSCILLOSCOPE_CODE_THEME,
+  createCodeOptions,
+  preloadCodeBlock,
+  renderCodeBlockHTML,
+} from "oscilloscope/code/ssr";
 import { harmonics, nearestPeak, reference, rms, shapes, voltage } from "../demo/signals.ts";
 
 const read = (url) => readFileSync(url, "utf8");
@@ -114,4 +121,57 @@ test("the frequency cursor snaps only to the nearest peak in range", () => {
   assert.equal(nearestPeak(lines, 51.3, 3), 51);
   assert.equal(nearestPeak(lines, 48, 1), 48);
   assert.equal(nearestPeak([], 40, 1), 40);
+});
+
+test("createCodeOptions applies Oscilloscope defaults and merges caller unsafeCSS", () => {
+  const sys = createCodeOptions();
+  assert.deepEqual(sys.theme, OSCILLOSCOPE_CODE_THEME);
+  assert.equal(sys.themeType, "system");
+  assert.equal(sys.disableFileHeader, true);
+  assert.equal(sys.disableLineNumbers, false);
+  assert.equal(sys.overflow, "scroll");
+  assert.match(sys.unsafeCSS ?? "", /color-scheme:\s*inherit/);
+  assert.ok((sys.unsafeCSS ?? "").includes(OSCILLOSCOPE_CODE_CSS));
+
+  const explicit = createCodeOptions({
+    showLineNumbers: false,
+    overflow: "wrap",
+    themeType: "dark",
+    options: { unsafeCSS: "[data-file] { padding-block: 1rem; }" },
+  });
+  assert.equal(explicit.themeType, "dark");
+  assert.equal(explicit.disableLineNumbers, true);
+  assert.equal(explicit.overflow, "wrap");
+  assert.doesNotMatch(explicit.unsafeCSS ?? "", /color-scheme:\s*inherit/);
+  assert.match(explicit.unsafeCSS ?? "", /padding-block:\s*1rem/);
+});
+
+test("preloadCodeBlock and renderCodeBlockHTML emit zero-JS Declarative Shadow DOM", async () => {
+  const result = await preloadCodeBlock({
+    filename: "weir.jsonc",
+    lang: "jsonc",
+    code: '{\n  // gateway port\n  "listen": "127.0.0.1:8787"\n}',
+    showHeader: true,
+    className: "example-block",
+  });
+  assert.equal(result.file.name, "weir.jsonc");
+  assert.match(result.prerenderedHTML, /data-file=/);
+  assert.match(result.prerenderedHTML, /<code data-code="" tabindex="0">/);
+  assert.match(result.prerenderedHTML, /--diffs-token-light/);
+  assert.match(result.prerenderedHTML, /--diffs-token-dark/);
+  assert.match(result.html, /^<div class="osc-code example-block">/);
+  assert.match(result.html, /<span class="osc-code-filename">weir\.jsonc<\/span>/);
+  assert.match(result.html, /<diffs-container><template shadowrootmode="open">/);
+
+  const escaped = await renderCodeBlockHTML({
+    filename: '<script>"x"</script>.ts',
+    lang: "ts",
+    code: "export const ok = true;",
+    showHeader: true,
+    showLineNumbers: false,
+    overflow: "wrap",
+  });
+  assert.doesNotMatch(escaped, /<script>"x"<\/script>/);
+  assert.match(escaped, /&lt;script&gt;&quot;x&quot;&lt;\/script&gt;\.ts/);
+  assert.doesNotMatch(escaped, /<code data-code="" tabindex="0">/);
 });
