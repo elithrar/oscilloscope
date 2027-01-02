@@ -41,7 +41,7 @@ test("delayed examples keep the linked article in place", async ({ page }) => {
   for (const [path, name] of [
     ["charts", "SankeyChart"],
     ["maps", "ChoroplethMap"],
-    ["type", "CloudflareLogo"],
+    ["type", "OscilloscopeCodeBlock"],
   ] as const) {
     const chunks = /\/assets\/(Charts|Maps|Highlight)-[\w-]+\.js$/;
     let release: () => void = () => {};

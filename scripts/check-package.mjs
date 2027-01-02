@@ -28,7 +28,7 @@ try {
   execFileSync(process.execPath, [
     "--input-type=module",
     "-e",
-    'import { Dialog } from "oscilloscope/dialog"; import { Waveform } from "oscilloscope/waveform"; import { CodeBlock } from "oscilloscope/code"; import { preloadCodeBlock, renderCodeBlockHTML } from "oscilloscope/code/ssr"; import assert from "node:assert/strict"; assert.equal(typeof Dialog, "function"); assert.equal(typeof Waveform, "function"); assert.equal(typeof CodeBlock, "function"); assert.equal(typeof preloadCodeBlock, "function"); assert.equal(typeof renderCodeBlockHTML, "function");',
+    'import { AboutDialog, Dialog } from "oscilloscope/dialog"; import { Waveform } from "oscilloscope/waveform"; import { CodeBlock } from "oscilloscope/code"; import { preloadCodeBlock, renderCodeBlockHTML } from "oscilloscope/code/ssr"; import assert from "node:assert/strict"; assert.equal(typeof Dialog, "function"); assert.equal(typeof AboutDialog, "function"); assert.equal(typeof Waveform, "function"); assert.equal(typeof CodeBlock, "function"); assert.equal(typeof preloadCodeBlock, "function"); assert.equal(typeof renderCodeBlockHTML, "function");',
   ]);
   const entry = join(app, "entry.js");
   for (const imports of [
@@ -49,6 +49,10 @@ try {
     assert.ok(
       /--color-kumo-brand:\s*var\(--osc-blue\)/.test(css),
       "Missing theme in " + imports.join(" + "),
+    );
+    assert.ok(
+      /\.osc-about-dialog/.test(css) && /\.osc-about-logo-plate/.test(css),
+      "Missing AboutDialog styles in " + imports.join(" + "),
     );
     assert.ok(
       /--osc-waveform-bg/.test(css) && /\.osc-waveform/.test(css),

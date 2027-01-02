@@ -12,8 +12,8 @@ import {
   Tooltip,
   useKumoToastManager,
 } from "@cloudflare/kumo";
-import { CaretDownIcon, CheckIcon, InfoIcon, TrashIcon } from "@phosphor-icons/react";
-import { Dialog as OscilloscopeDialog } from "oscilloscope/dialog";
+import { CaretDownIcon, CheckIcon, InfoIcon, QuestionIcon, TrashIcon } from "@phosphor-icons/react";
+import { AboutDialog, Dialog as OscilloscopeDialog } from "oscilloscope/dialog";
 import { Results } from "./Data";
 
 export function Actions() {
@@ -135,6 +135,72 @@ export function InspectCapture() {
         )}
       </OscilloscopeDialog>
     </>
+  );
+}
+
+export function AboutPanel() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="row">
+      <Button onClick={() => setOpen(true)}>About Oscilloscope</Button>
+      <Button
+        aria-label="Open About Oscilloscope"
+        title="About Oscilloscope"
+        shape="square"
+        onClick={() => setOpen(true)}
+      >
+        <QuestionIcon size={16} aria-hidden />
+      </Button>
+      <AboutDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="About Oscilloscope"
+        logo={
+          <svg
+            viewBox="0 0 216 108"
+            width={216}
+            height={108}
+            className="osc-about-logo"
+            role="img"
+            aria-label="Oscilloscope"
+          >
+            <rect width="216" height="108" fill="#000000" />
+            <g stroke="#2a3548" strokeWidth="1" shapeRendering="crispEdges">
+              <path d="M0 27H216M0 54H216M0 81H216M36 0V108M72 0V108M108 0V108M144 0V108M180 0V108" />
+            </g>
+            <path
+              d="M8 54 C 24 14, 42 14, 58 54 S 92 94, 108 54 S 142 14, 158 54 S 192 94, 208 54"
+              fill="none"
+              stroke="#69ccff"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+            <path
+              d="M8 66 C 30 34, 54 34, 76 66 S 122 86, 144 50 S 186 22, 208 56"
+              fill="none"
+              stroke="#ff751f"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+          </svg>
+        }
+        license={
+          <a href="https://github.com/elithrar/oscilloscope" rel="noreferrer">
+            BSD-3-Clause license
+          </a>
+        }
+        description="Oscilloscope is a Kumo theme for technical, data-first websites."
+        credit={
+          <>
+            Built by{" "}
+            <a href="https://twitter.com/elithrar" rel="noreferrer">
+              Matt Silverlock
+            </a>
+            .
+          </>
+        }
+      />
+    </div>
   );
 }
 

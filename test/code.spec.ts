@@ -8,11 +8,12 @@ test("OscilloscopeCodeBlock renders @pierre/diffs syntax tokens, controls, copy,
   const card = sample(page, "OscilloscopeCodeBlock");
   await expect(card).toBeVisible();
 
-  const block = card.locator(".osc-code").first();
+  const block = card.locator(".osc-code");
+  await expect(block).toHaveCount(1);
   await expect(block).toBeVisible();
   await expect(block).toHaveAttribute("data-osc-code-theme", "light");
 
-  // Wait for @pierre/diffs Shadow DOM to highlight the TSX sample.
+  // Wait for @pierre/diffs Shadow DOM to highlight the React sample.
   const host = block.locator("diffs-container");
   await expect(host).toBeVisible();
   await expect
@@ -26,10 +27,22 @@ test("OscilloscopeCodeBlock renders @pierre/diffs syntax tokens, controls, copy,
     .toBeGreaterThan(5);
 
   // Header shows filename and square geometry is preserved.
-  await expect(block.locator(".osc-code-filename")).toHaveText("Trigger.tsx");
+  await expect(block.locator(".osc-code-filename")).toHaveText("Example.tsx");
   await expect(block).toHaveCSS("border-top-left-radius", "0px");
 
-  // Switch to JSONC sample and verify content + filename update.
+  // Switch across SSR, FileDiff, and JSONC tabs in the single preview block.
+  await card.getByRole("button", { name: "SSR" }).click();
+  await expect(block.locator(".osc-code-filename")).toHaveText("CodeBlock.astro");
+  await expect
+    .poll(() => host.evaluate((el) => el.shadowRoot?.textContent ?? ""))
+    .toContain("oscilloscope/code/ssr");
+
+  await card.getByRole("button", { name: "FileDiff" }).click();
+  await expect(block.locator(".osc-code-filename")).toHaveText("DiffView.tsx");
+  await expect
+    .poll(() => host.evaluate((el) => el.shadowRoot?.textContent ?? ""))
+    .toContain("createCodeOptions");
+
   await card.getByRole("button", { name: "JSONC" }).click();
   await expect(block.locator(".osc-code-filename")).toHaveText("capture.jsonc");
   await expect
@@ -68,20 +81,6 @@ test("OscilloscopeCodeBlock renders @pierre/diffs syntax tokens, controls, copy,
   await card.getByRole("button", { name: "Header" }).click();
   await expect(block.locator(".osc-code-header")).toBeVisible();
 
-  // Usage section shows React, Astro / SSR, and direct Pierre FileDiff usage.
-  const usageBlock = card.locator(".osc-code").nth(1);
-  await expect(usageBlock.locator(".osc-code-filename")).toHaveText("Example.tsx");
-  await card.getByRole("button", { name: "Astro / SSR" }).click();
-  await expect(usageBlock.locator(".osc-code-filename")).toHaveText("CodeBlock.astro");
-  await expect
-    .poll(() => usageBlock.locator("diffs-container").evaluate((el) => el.shadowRoot?.textContent ?? ""))
-    .toContain("oscilloscope/code/ssr");
-  await card.getByRole("button", { name: "Pierre FileDiff" }).click();
-  await expect(usageBlock.locator(".osc-code-filename")).toHaveText("DiffView.tsx");
-  await expect
-    .poll(() => usageBlock.locator("diffs-container").evaluate((el) => el.shadowRoot?.textContent ?? ""))
-    .toContain("createCodeOptions");
-
   // Props and CSS token reference tables render cleanly.
   await expect(card.getByRole("table", { name: "CodeBlock props" }).locator("tbody tr")).toHaveCount(13);
   await expect(
@@ -99,7 +98,6 @@ test("OscilloscopeCodeBlock renders @pierre/diffs syntax tokens, controls, copy,
   // Dark mode switches @pierre/diffs theme and passes WCAG 2.2 AA.
   await page.evaluate(() => document.documentElement.setAttribute("data-mode", "dark"));
   await expect(block).toHaveAttribute("data-osc-code-theme", "dark");
-  await expect(usageBlock).toHaveAttribute("data-osc-code-theme", "dark");
   await expect
     .poll(() =>
       host.evaluate((el) => {
