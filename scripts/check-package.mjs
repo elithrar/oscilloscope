@@ -28,7 +28,7 @@ try {
   execFileSync(process.execPath, [
     "--input-type=module",
     "-e",
-    'import { Dialog } from "oscilloscope/dialog"; import { Waveform } from "oscilloscope/waveform"; import assert from "node:assert/strict"; assert.equal(typeof Dialog, "function"); assert.equal(typeof Waveform, "function");',
+    'import { Dialog } from "oscilloscope/dialog"; import { Waveform } from "oscilloscope/waveform"; import { CodeBlock } from "oscilloscope/code"; import { preloadCodeBlock, renderCodeBlockHTML } from "oscilloscope/code/ssr"; import assert from "node:assert/strict"; assert.equal(typeof Dialog, "function"); assert.equal(typeof Waveform, "function"); assert.equal(typeof CodeBlock, "function"); assert.equal(typeof preloadCodeBlock, "function"); assert.equal(typeof renderCodeBlockHTML, "function");',
   ]);
   const entry = join(app, "entry.js");
   for (const imports of [
@@ -53,6 +53,10 @@ try {
     assert.ok(
       /--osc-waveform-bg/.test(css) && /\.osc-waveform/.test(css),
       "Missing waveform styles in " + imports.join(" + "),
+    );
+    assert.ok(
+      /--osc-code-bg/.test(css) && /\.osc-code/.test(css),
+      "Missing code styles in " + imports.join(" + "),
     );
   }
 } finally {

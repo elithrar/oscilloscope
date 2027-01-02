@@ -165,12 +165,23 @@ export const Trigger = () => (
 );`;
 
 const Highlight = lazy(() => import("./Highlight"));
+const PierreCodeBlock = lazy(() => import("./CodeBlock"));
 
 export function Highlighted() {
   return (
     <LoadBoundary name="syntax highlighting">
       <Suspense fallback={<pre className="pending code-pending">{source}</pre>}>
         <Highlight source={source} />
+      </Suspense>
+    </LoadBoundary>
+  );
+}
+
+export function PierreCode() {
+  return (
+    <LoadBoundary name="Pierre diffs syntax highlighting">
+      <Suspense fallback={<pre className="pending code-pending">{source}</pre>}>
+        <PierreCodeBlock />
       </Suspense>
     </LoadBoundary>
   );

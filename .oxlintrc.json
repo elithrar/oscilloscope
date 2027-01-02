@@ -9,6 +9,9 @@
     "react/exhaustive-deps": "warn"
   },
   "ignorePatterns": [
+    "code.js",
+    "code-ssr.js",
+    "code-options.js",
     "dialog.js",
     "waveform.js",
     "dist/**",
