@@ -104,6 +104,7 @@ test("copying the visible channel keeps its ID in the button name", async ({ pag
 test("the theme applies in the command portal and routes to an individual example", async ({
   page,
   isMobile,
+  hasTouch,
 }) => {
   await visit(page, "controls");
   if (isMobile) await page.getByRole("button", { name: "Find component" }).click();
@@ -111,6 +112,17 @@ test("the theme applies in the command portal and routes to an individual exampl
   const palette = page.getByRole("dialog");
   const search = palette.getByRole("combobox");
   await expect(search).toBeFocused();
+  await expect(search).toHaveCSS("font-size", hasTouch ? "16px" : "12px");
+  const bounds = await palette.evaluate((el) => {
+    const rect = el.getBoundingClientRect();
+    return { left: rect.left, right: window.innerWidth - rect.right };
+  });
+  expect(bounds.left).toBeGreaterThanOrEqual(0);
+  expect(bounds.right).toBeGreaterThanOrEqual(0);
+  const audit = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(audit.violations.map((v) => v.id)).toEqual([]);
   await search.fill("unavailable");
   await expect(palette.getByText("No matching component")).toBeVisible();
   await search.fill("taginput");

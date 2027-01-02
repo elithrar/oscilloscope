@@ -496,18 +496,13 @@
   background: transparent;
   color: var(--osc-ink);
   caret-color: var(--osc-level);
-  font: 400 var(--osc-body)/1.5 var(--osc-mono);
+  font: 400 var(--osc-field-font, var(--osc-body)) / 1.5 var(--osc-mono);
   resize: none;
   &::placeholder {
     color: var(--text-color-kumo-placeholder);
   }
   &:focus-visible {
     outline: none;
-  }
-}
-@media (pointer: coarse) {
-  .waveform-textarea {
-    font-size: max(1rem, 16px);
   }
 }
 .waveform-composer:has(.waveform-textarea:focus-visible) {
