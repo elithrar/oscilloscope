@@ -8,7 +8,7 @@ test("OscilloscopeCodeBlock renders @pierre/diffs syntax tokens, controls, copy,
   const card = sample(page, "OscilloscopeCodeBlock");
   await expect(card).toBeVisible();
 
-  const block = card.locator(".osc-code");
+  const block = card.locator(".osc-code").first();
   await expect(block).toBeVisible();
   await expect(block).toHaveAttribute("data-osc-code-theme", "light");
 
@@ -68,6 +68,26 @@ test("OscilloscopeCodeBlock renders @pierre/diffs syntax tokens, controls, copy,
   await card.getByRole("button", { name: "Header" }).click();
   await expect(block.locator(".osc-code-header")).toBeVisible();
 
+  // Usage section shows React, Astro / SSR, and direct Pierre FileDiff usage.
+  const usageBlock = card.locator(".osc-code").nth(1);
+  await expect(usageBlock.locator(".osc-code-filename")).toHaveText("Example.tsx");
+  await card.getByRole("button", { name: "Astro / SSR" }).click();
+  await expect(usageBlock.locator(".osc-code-filename")).toHaveText("CodeBlock.astro");
+  await expect
+    .poll(() => usageBlock.locator("diffs-container").evaluate((el) => el.shadowRoot?.textContent ?? ""))
+    .toContain("oscilloscope/code/ssr");
+  await card.getByRole("button", { name: "Pierre FileDiff" }).click();
+  await expect(usageBlock.locator(".osc-code-filename")).toHaveText("DiffView.tsx");
+  await expect
+    .poll(() => usageBlock.locator("diffs-container").evaluate((el) => el.shadowRoot?.textContent ?? ""))
+    .toContain("createCodeOptions");
+
+  // Props and CSS token reference tables render cleanly.
+  await expect(card.getByRole("table", { name: "CodeBlock props" }).locator("tbody tr")).toHaveCount(13);
+  await expect(
+    card.getByRole("table", { name: "CodeBlock CSS tokens" }).locator("tbody tr"),
+  ).toHaveCount(3);
+
   // Light mode containment + WCAG 2.2 AA accessibility check.
   await contained(page);
   const lightA11y = await new AxeBuilder({ page })
@@ -79,6 +99,7 @@ test("OscilloscopeCodeBlock renders @pierre/diffs syntax tokens, controls, copy,
   // Dark mode switches @pierre/diffs theme and passes WCAG 2.2 AA.
   await page.evaluate(() => document.documentElement.setAttribute("data-mode", "dark"));
   await expect(block).toHaveAttribute("data-osc-code-theme", "dark");
+  await expect(usageBlock).toHaveAttribute("data-osc-code-theme", "dark");
   await expect
     .poll(() =>
       host.evaluate((el) => {
